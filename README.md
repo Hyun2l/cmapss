@@ -1,24 +1,22 @@
 # C-MAPSS RUL Prediction with Calibrated Uncertainty
 
-NASA C-MAPSS turbofan 데이터로 RUL(Remaining Useful Life) 예측. 개인 프로젝트.
+NASA C-MAPSS turbofan 데이터로 RUL(Remaining Useful Life)을 예측한 개인 프로젝트입니다.
 
 Demo: `streamlit run app/streamlit_app.py`
 
 ![MC Dropout 90% interval coverage vs conformal](results/figures/hero_coverage.png)
 
-MC Dropout으로 만든 90% interval의 실제 coverage는 39–52%. 같은 모델에 split conformal을 붙여 92–97%로 맞춤.
+MC Dropout 90% interval의 실제 coverage는 39–52%였고, 같은 모델에 split conformal을 적용해 92–97%로 맞췄습니다.
 
 ![Maintenance decision: point prediction vs lower bound (FD001)](results/figures/conformal_decision.png)
 
-"20 cycle 안에 fail 가능하면 inspection" 기준으로 비교하면 point prediction 기준은 13대 중 3대 miss, conformal lower bound 기준은 miss 0 (false alarm 1 → 17).
+"20 cycle 내 fail 가능 시 inspection" 기준으로 보면 point prediction은 13대 중 3대를 놓치고, conformal lower bound는 놓치지 않습니다 (false alarm 1 → 17).
 
 ![Best vs runner-up RMSE difference, 95% CI](results/figures/test_resolution.png)
 
-Test set이 엔진 100대라 RMSE 차이 ~1 미만은 noise와 구분 안 됨. 1·2등 모델 차이는 대부분 이 안에 들어옴.
+Test set이 엔진 100대라 RMSE 차이 ~1 미만은 noise와 구분되지 않습니다. 1·2등 모델 차이는 대부분 이 범위 안입니다.
 
-**Role:** 실험 설계, 판정 기준 사전 고정, 결과 해석. 구현은 Claude 활용 ([Development](#development)).
-
-**Limitations:** simulation data, SOTA 대비 RMSE ~1 높음.
+**Limitations:** simulation data이며, SOTA 대비 RMSE가 약 1 높습니다.
 
 ---
 
@@ -26,7 +24,7 @@ Test set이 엔진 100대라 RMSE 차이 ~1 미만은 noise와 구분 안 됨. 1
 
 ### Conformal prediction
 
-Calibration 엔진의 residual quantile로 interval 폭을 정함. 모델 가정 없이 calibration/test exchangeability만 필요. Coverage 보장은 calibration draw에 대한 평균.
+Calibration 엔진의 residual quantile로 interval 폭을 정합니다. 모델 가정 없이 calibration/test exchangeability만 필요하고, coverage 보장은 calibration draw에 대한 평균입니다.
 
 <details>
 <summary>Method · results by subset · limitations</summary>
@@ -82,7 +80,7 @@ MC Dropout 구간은 목표보다 훨씬 좁았다(위 그림). 모델이 맞다
 
 ### Test set resolution
 
-FD001–FD004 × seed 10 × 모델 5개, 동일 protocol. Test 1·2등 RMSE 차이의 95% CI를 delta method와 bootstrap으로 계산. Seed std만 보면 불확실성이 2–3배 작게 잡힘 (seed를 바꿔도 test 엔진은 고정이라서).
+FD001–FD004 × seed 10 × 모델 5개를 같은 protocol로 돌려, test 1·2등 RMSE 차이의 95% CI를 delta method와 bootstrap으로 계산했습니다. Seed std로는 이 불확실성이 2–3배 작게 잡힙니다.
 
 <details>
 <summary>Tables · pre-registered decision rule</summary>
@@ -157,7 +155,7 @@ val 순위가 test 순위와 어긋나는 원인이 "val은 모든 윈도우, te
 | RandomForest (window stats, 42 features) | **12.65** |
 | LSTM (raw sequence) | 13.72 |
 
-LSTM은 seed 5개 전부 val에서 이기고 test에서 짐.
+LSTM은 seed 5개 모두 val에서는 앞서고 test에서는 뒤집니다.
 
 <details>
 <summary>Full table · seeds · MC Dropout · error by RUL range</summary>
@@ -209,10 +207,7 @@ A는 40 epoch가 지나서야 평균 예측 수준(41.8)에 도달한다. B처�
 
 ## Development
 
-- EDA, baseline (~2026-09): 직접 작성
-- 2026-10 이후 (구조 정리, LSTM·MC Dropout부터): Claude(Anthropic)로 코드·문서 작성
-- 실험 질문, 판정 기준 사전 고정, 결과 해석과 결정(경계선 결과라 논문화 보류 등)은 직접
-- 모든 수치는 `scripts/`로 재현 가능
+코드 작성에 Claude(Anthropic)를 활용했습니다.
 
 ## Reproduce
 
