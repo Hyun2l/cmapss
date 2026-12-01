@@ -1,0 +1,1410 @@
+{
+ "FD001": {
+  "HistGB|normalized|0.1": {
+   "coverage_mean": 0.924,
+   "coverage_min": 0.89,
+   "coverage_max": 0.98,
+   "coverage_raw_mean": 0.914,
+   "width_mean": 72.1512,
+   "rmse_mean": 12.7841,
+   "n_cal": 25,
+   "n_test": 100,
+   "theory_sd": 0.0513,
+   "bins": {
+    "-30": {
+     "n": 25.0,
+     "coverage": 0.888,
+     "se": 0.06,
+     "width": 27.892
+    },
+    "30-80": {
+     "n": 20.0,
+     "coverage": 0.95,
+     "se": 0.029,
+     "width": 78.233
+    },
+    "80-": {
+     "n": 55.0,
+     "coverage": 0.931,
+     "se": 0.033,
+     "width": 90.058
+    }
+   },
+   "redraw_sd_mean": 0.04,
+   "redraw_range": [
+    0.71,
+    1.0
+   ]
+  },
+  "HistGB|normalized|0.2": {
+   "coverage_mean": 0.832,
+   "coverage_min": 0.8,
+   "coverage_max": 0.86,
+   "coverage_raw_mean": 0.804,
+   "width_mean": 39.8899,
+   "rmse_mean": 12.7841,
+   "n_cal": 25,
+   "n_test": 100,
+   "theory_sd": 0.0758,
+   "bins": {
+    "-30": {
+     "n": 25.0,
+     "coverage": 0.752,
+     "se": 0.083,
+     "width": 16.34
+    },
+    "30-80": {
+     "n": 20.0,
+     "coverage": 0.79,
+     "se": 0.087,
+     "width": 43.744
+    },
+    "80-": {
+     "n": 55.0,
+     "coverage": 0.884,
+     "se": 0.043,
+     "width": 49.193
+    }
+   },
+   "redraw_sd_mean": 0.0614,
+   "redraw_range": [
+    0.54,
+    0.97
+   ]
+  },
+  "HistGB|split|0.1": {
+   "coverage_mean": 0.9,
+   "coverage_min": 0.81,
+   "coverage_max": 0.96,
+   "coverage_raw_mean": 0.872,
+   "width_mean": 46.3493,
+   "rmse_mean": 12.7841,
+   "n_cal": 25,
+   "n_test": 100,
+   "theory_sd": 0.0513,
+   "bins": {
+    "-30": {
+     "n": 25.0,
+     "coverage": 1.0,
+     "se": 0.0,
+     "width": 41.226
+    },
+    "30-80": {
+     "n": 20.0,
+     "coverage": 0.79,
+     "se": 0.087,
+     "width": 48.049
+    },
+    "80-": {
+     "n": 55.0,
+     "coverage": 0.895,
+     "se": 0.039,
+     "width": 48.06
+    }
+   },
+   "redraw_sd_mean": 0.0374,
+   "redraw_range": [
+    0.6900000000000001,
+    1.0
+   ]
+  },
+  "HistGB|split|0.2": {
+   "coverage_mean": 0.83,
+   "coverage_min": 0.75,
+   "coverage_max": 0.92,
+   "coverage_raw_mean": 0.778,
+   "width_mean": 33.2997,
+   "rmse_mean": 12.7841,
+   "n_cal": 25,
+   "n_test": 100,
+   "theory_sd": 0.0758,
+   "bins": {
+    "-30": {
+     "n": 25.0,
+     "coverage": 0.992,
+     "se": 0.008,
+     "width": 31.015
+    },
+    "30-80": {
+     "n": 20.0,
+     "coverage": 0.69,
+     "se": 0.099,
+     "width": 34.061
+    },
+    "80-": {
+     "n": 55.0,
+     "coverage": 0.807,
+     "se": 0.051,
+     "width": 34.061
+    }
+   },
+   "redraw_sd_mean": 0.0666,
+   "redraw_range": [
+    0.46,
+    1.0
+   ]
+  },
+  "LSTM|mc_dropout|0.1": {
+   "coverage_mean": 0.504,
+   "coverage_min": 0.48,
+   "coverage_max": 0.54,
+   "coverage_raw_mean": 0.466,
+   "width_mean": 15.0531,
+   "rmse_mean": 13.4404,
+   "n_cal": 25,
+   "n_test": 100,
+   "theory_sd": 0.0513,
+   "bins": {
+    "-30": {
+     "n": 25.0,
+     "coverage": 0.752,
+     "se": 0.085,
+     "width": 8.281
+    },
+    "30-80": {
+     "n": 20.0,
+     "coverage": 0.17,
+     "se": 0.081,
+     "width": 12.734
+    },
+    "80-": {
+     "n": 55.0,
+     "coverage": 0.513,
+     "se": 0.067,
+     "width": 18.975
+    }
+   }
+  },
+  "LSTM|mc_dropout|0.2": {
+   "coverage_mean": 0.404,
+   "coverage_min": 0.38,
+   "coverage_max": 0.43,
+   "coverage_raw_mean": 0.378,
+   "width_mean": 11.7286,
+   "rmse_mean": 13.4404,
+   "n_cal": 25,
+   "n_test": 100,
+   "theory_sd": 0.0758,
+   "bins": {
+    "-30": {
+     "n": 25.0,
+     "coverage": 0.592,
+     "se": 0.096,
+     "width": 6.453
+    },
+    "30-80": {
+     "n": 20.0,
+     "coverage": 0.14,
+     "se": 0.076,
+     "width": 9.922
+    },
+    "80-": {
+     "n": 55.0,
+     "coverage": 0.415,
+     "se": 0.066,
+     "width": 14.784
+    }
+   }
+  },
+  "LSTM|normalized|0.1": {
+   "coverage_mean": 0.942,
+   "coverage_min": 0.89,
+   "coverage_max": 0.99,
+   "coverage_raw_mean": 0.94,
+   "width_mean": 57.9829,
+   "rmse_mean": 13.4647,
+   "n_cal": 25,
+   "n_test": 100,
+   "theory_sd": 0.0513,
+   "bins": {
+    "-30": {
+     "n": 25.0,
+     "coverage": 1.0,
+     "se": 0.0,
+     "width": 29.982
+    },
+    "30-80": {
+     "n": 20.0,
+     "coverage": 0.81,
+     "se": 0.071,
+     "width": 49.572
+    },
+    "80-": {
+     "n": 55.0,
+     "coverage": 0.964,
+     "se": 0.025,
+     "width": 73.769
+    }
+   },
+   "redraw_sd_mean": 0.0382,
+   "redraw_range": [
+    0.72,
+    1.0
+   ]
+  },
+  "LSTM|normalized|0.2": {
+   "coverage_mean": 0.812,
+   "coverage_min": 0.72,
+   "coverage_max": 0.93,
+   "coverage_raw_mean": 0.772,
+   "width_mean": 34.6844,
+   "rmse_mean": 13.4647,
+   "n_cal": 25,
+   "n_test": 100,
+   "theory_sd": 0.0758,
+   "bins": {
+    "-30": {
+     "n": 25.0,
+     "coverage": 0.96,
+     "se": 0.03,
+     "width": 18.558
+    },
+    "30-80": {
+     "n": 20.0,
+     "coverage": 0.51,
+     "se": 0.106,
+     "width": 29.495
+    },
+    "80-": {
+     "n": 55.0,
+     "coverage": 0.855,
+     "se": 0.045,
+     "width": 43.902
+    }
+   },
+   "redraw_sd_mean": 0.0593,
+   "redraw_range": [
+    0.54,
+    0.98
+   ]
+  },
+  "LSTM|split|0.1": {
+   "coverage_mean": 0.934,
+   "coverage_min": 0.87,
+   "coverage_max": 0.97,
+   "coverage_raw_mean": 0.908,
+   "width_mean": 53.697,
+   "rmse_mean": 13.4647,
+   "n_cal": 25,
+   "n_test": 100,
+   "theory_sd": 0.0513,
+   "bins": {
+    "-30": {
+     "n": 25.0,
+     "coverage": 1.0,
+     "se": 0.0,
+     "width": 46.154
+    },
+    "30-80": {
+     "n": 20.0,
+     "coverage": 0.86,
+     "se": 0.074,
+     "width": 56.032
+    },
+    "80-": {
+     "n": 55.0,
+     "coverage": 0.931,
+     "se": 0.032,
+     "width": 56.277
+    }
+   },
+   "redraw_sd_mean": 0.0412,
+   "redraw_range": [
+    0.66,
+    1.0
+   ]
+  },
+  "LSTM|split|0.2": {
+   "coverage_mean": 0.76,
+   "coverage_min": 0.56,
+   "coverage_max": 0.94,
+   "coverage_raw_mean": 0.718,
+   "width_mean": 32.7143,
+   "rmse_mean": 13.4647,
+   "n_cal": 25,
+   "n_test": 100,
+   "theory_sd": 0.0758,
+   "bins": {
+    "-30": {
+     "n": 25.0,
+     "coverage": 0.992,
+     "se": 0.008,
+     "width": 30.273
+    },
+    "30-80": {
+     "n": 20.0,
+     "coverage": 0.56,
+     "se": 0.099,
+     "width": 33.507
+    },
+    "80-": {
+     "n": 55.0,
+     "coverage": 0.727,
+     "se": 0.054,
+     "width": 33.536
+    }
+   },
+   "redraw_sd_mean": 0.0752,
+   "redraw_range": [
+    0.46,
+    0.98
+   ]
+  }
+ },
+ "FD002": {
+  "HistGB|normalized|0.1": {
+   "coverage_mean": 0.9259,
+   "coverage_min": 0.8996,
+   "coverage_max": 0.9537,
+   "coverage_raw_mean": 0.79,
+   "width_mean": 56.5068,
+   "rmse_mean": 13.9019,
+   "n_cal": 65,
+   "n_test": 259,
+   "theory_sd": 0.0351,
+   "bins": {
+    "-30": {
+     "n": 60.0,
+     "coverage": 0.91,
+     "se": 0.036,
+     "width": 19.179
+    },
+    "30-80": {
+     "n": 68.0,
+     "coverage": 0.932,
+     "se": 0.03,
+     "width": 60.614
+    },
+    "80-": {
+     "n": 131.0,
+     "coverage": 0.93,
+     "se": 0.022,
+     "width": 71.471
+    }
+   },
+   "redraw_sd_mean": 0.0307,
+   "redraw_range": [
+    0.791505791505791,
+    0.996138996138996
+   ]
+  },
+  "HistGB|normalized|0.2": {
+   "coverage_mean": 0.8402,
+   "coverage_min": 0.7954,
+   "coverage_max": 0.8687,
+   "coverage_raw_mean": 0.6903,
+   "width_mean": 41.023,
+   "rmse_mean": 13.9019,
+   "n_cal": 65,
+   "n_test": 259,
+   "theory_sd": 0.0486,
+   "bins": {
+    "-30": {
+     "n": 60.0,
+     "coverage": 0.847,
+     "se": 0.045,
+     "width": 14.492
+    },
+    "30-80": {
+     "n": 68.0,
+     "coverage": 0.812,
+     "se": 0.047,
+     "width": 43.962
+    },
+    "80-": {
+     "n": 131.0,
+     "coverage": 0.852,
+     "se": 0.031,
+     "width": 51.649
+    }
+   },
+   "redraw_sd_mean": 0.0393,
+   "redraw_range": [
+    0.6795366795366791,
+    0.949806949806949
+   ]
+  },
+  "HistGB|split|0.1": {
+   "coverage_mean": 0.9398,
+   "coverage_min": 0.8996,
+   "coverage_max": 0.9653,
+   "coverage_raw_mean": 0.7884,
+   "width_mean": 54.6568,
+   "rmse_mean": 13.9019,
+   "n_cal": 65,
+   "n_test": 259,
+   "theory_sd": 0.0351,
+   "bins": {
+    "-30": {
+     "n": 60.0,
+     "coverage": 1.0,
+     "se": 0.0,
+     "width": 42.763
+    },
+    "30-80": {
+     "n": 68.0,
+     "coverage": 0.897,
+     "se": 0.036,
+     "width": 58.035
+    },
+    "80-": {
+     "n": 131.0,
+     "coverage": 0.934,
+     "se": 0.021,
+     "width": 58.35
+    }
+   },
+   "redraw_sd_mean": 0.0225,
+   "redraw_range": [
+    0.8223938223938221,
+    0.996138996138996
+   ]
+  },
+  "HistGB|split|0.2": {
+   "coverage_mean": 0.8888,
+   "coverage_min": 0.8417,
+   "coverage_max": 0.9459,
+   "coverage_raw_mean": 0.7313,
+   "width_mean": 43.6312,
+   "rmse_mean": 13.9019,
+   "n_cal": 65,
+   "n_test": 259,
+   "theory_sd": 0.0486,
+   "bins": {
+    "-30": {
+     "n": 60.0,
+     "coverage": 1.0,
+     "se": 0.0,
+     "width": 36.015
+    },
+    "30-80": {
+     "n": 68.0,
+     "coverage": 0.841,
+     "se": 0.043,
+     "width": 45.871
+    },
+    "80-": {
+     "n": 131.0,
+     "coverage": 0.863,
+     "se": 0.029,
+     "width": 45.957
+    }
+   },
+   "redraw_sd_mean": 0.0404,
+   "redraw_range": [
+    0.683397683397683,
+    0.961389961389961
+   ]
+  },
+  "LSTM|mc_dropout|0.1": {
+   "coverage_mean": 0.4085,
+   "coverage_min": 0.3707,
+   "coverage_max": 0.471,
+   "coverage_raw_mean": 0.3197,
+   "width_mean": 11.3972,
+   "rmse_mean": 14.1845,
+   "n_cal": 65,
+   "n_test": 259,
+   "theory_sd": 0.0351,
+   "bins": {
+    "-30": {
+     "n": 60.0,
+     "coverage": 0.697,
+     "se": 0.059,
+     "width": 9.82
+    },
+    "30-80": {
+     "n": 68.0,
+     "coverage": 0.232,
+     "se": 0.051,
+     "width": 9.119
+    },
+    "80-": {
+     "n": 131.0,
+     "coverage": 0.368,
+     "se": 0.042,
+     "width": 13.303
+    }
+   }
+  },
+  "LSTM|mc_dropout|0.2": {
+   "coverage_mean": 0.3313,
+   "coverage_min": 0.2857,
+   "coverage_max": 0.39,
+   "coverage_raw_mean": 0.2556,
+   "width_mean": 8.9021,
+   "rmse_mean": 14.1845,
+   "n_cal": 65,
+   "n_test": 259,
+   "theory_sd": 0.0486,
+   "bins": {
+    "-30": {
+     "n": 60.0,
+     "coverage": 0.597,
+     "se": 0.063,
+     "width": 7.746
+    },
+    "30-80": {
+     "n": 68.0,
+     "coverage": 0.156,
+     "se": 0.043,
+     "width": 7.105
+    },
+    "80-": {
+     "n": 131.0,
+     "coverage": 0.301,
+     "se": 0.04,
+     "width": 10.364
+    }
+   }
+  },
+  "LSTM|normalized|0.1": {
+   "coverage_mean": 0.949,
+   "coverage_min": 0.9344,
+   "coverage_max": 0.9691,
+   "coverage_raw_mean": 0.8347,
+   "width_mean": 59.4498,
+   "rmse_mean": 14.1785,
+   "n_cal": 65,
+   "n_test": 259,
+   "theory_sd": 0.0351,
+   "bins": {
+    "-30": {
+     "n": 60.0,
+     "coverage": 1.0,
+     "se": 0.0,
+     "width": 40.695
+    },
+    "30-80": {
+     "n": 68.0,
+     "coverage": 0.903,
+     "se": 0.036,
+     "width": 49.86
+    },
+    "80-": {
+     "n": 131.0,
+     "coverage": 0.95,
+     "se": 0.019,
+     "width": 73.018
+    }
+   },
+   "redraw_sd_mean": 0.0224,
+   "redraw_range": [
+    0.7953667953667951,
+    0.996138996138996
+   ]
+  },
+  "LSTM|normalized|0.2": {
+   "coverage_mean": 0.8757,
+   "coverage_min": 0.834,
+   "coverage_max": 0.9073,
+   "coverage_raw_mean": 0.7405,
+   "width_mean": 44.3497,
+   "rmse_mean": 14.1785,
+   "n_cal": 65,
+   "n_test": 259,
+   "theory_sd": 0.0486,
+   "bins": {
+    "-30": {
+     "n": 60.0,
+     "coverage": 0.993,
+     "se": 0.005,
+     "width": 32.572
+    },
+    "30-80": {
+     "n": 68.0,
+     "coverage": 0.759,
+     "se": 0.051,
+     "width": 36.896
+    },
+    "80-": {
+     "n": 131.0,
+     "coverage": 0.882,
+     "se": 0.027,
+     "width": 53.613
+    }
+   },
+   "redraw_sd_mean": 0.0421,
+   "redraw_range": [
+    0.683397683397683,
+    0.961389961389961
+   ]
+  },
+  "LSTM|split|0.1": {
+   "coverage_mean": 0.9544,
+   "coverage_min": 0.9459,
+   "coverage_max": 0.9614,
+   "coverage_raw_mean": 0.8069,
+   "width_mean": 57.4833,
+   "rmse_mean": 14.1785,
+   "n_cal": 65,
+   "n_test": 259,
+   "theory_sd": 0.0351,
+   "bins": {
+    "-30": {
+     "n": 60.0,
+     "coverage": 1.0,
+     "se": 0.0,
+     "width": 43.937
+    },
+    "30-80": {
+     "n": 68.0,
+     "coverage": 0.906,
+     "se": 0.035,
+     "width": 61.274
+    },
+    "80-": {
+     "n": 131.0,
+     "coverage": 0.959,
+     "se": 0.017,
+     "width": 61.72
+    }
+   },
+   "redraw_sd_mean": 0.0253,
+   "redraw_range": [
+    0.8185328185328181,
+    0.9922779922779921
+   ]
+  },
+  "LSTM|split|0.2": {
+   "coverage_mean": 0.8772,
+   "coverage_min": 0.8263,
+   "coverage_max": 0.9189,
+   "coverage_raw_mean": 0.7212,
+   "width_mean": 43.0074,
+   "rmse_mean": 14.1785,
+   "n_cal": 65,
+   "n_test": 259,
+   "theory_sd": 0.0486,
+   "bins": {
+    "-30": {
+     "n": 60.0,
+     "coverage": 1.0,
+     "se": 0.0,
+     "width": 35.228
+    },
+    "30-80": {
+     "n": 68.0,
+     "coverage": 0.809,
+     "se": 0.047,
+     "width": 45.287
+    },
+    "80-": {
+     "n": 131.0,
+     "coverage": 0.856,
+     "se": 0.03,
+     "width": 45.387
+    }
+   },
+   "redraw_sd_mean": 0.0403,
+   "redraw_range": [
+    0.6640926640926641,
+    0.961389961389961
+   ]
+  }
+ },
+ "FD003": {
+  "HistGB|normalized|0.1": {
+   "coverage_mean": 0.94,
+   "coverage_min": 0.86,
+   "coverage_max": 0.98,
+   "coverage_raw_mean": 0.912,
+   "width_mean": 68.5098,
+   "rmse_mean": 13.9149,
+   "n_cal": 25,
+   "n_test": 100,
+   "theory_sd": 0.0513,
+   "bins": {
+    "-30": {
+     "n": 20.0,
+     "coverage": 0.95,
+     "se": 0.037,
+     "width": 24.638
+    },
+    "30-80": {
+     "n": 33.0,
+     "coverage": 0.933,
+     "se": 0.04,
+     "width": 76.201
+    },
+    "80-": {
+     "n": 47.0,
+     "coverage": 0.94,
+     "se": 0.029,
+     "width": 81.778
+    }
+   },
+   "redraw_sd_mean": 0.0514,
+   "redraw_range": [
+    0.71,
+    1.0
+   ]
+  },
+  "HistGB|normalized|0.2": {
+   "coverage_mean": 0.842,
+   "coverage_min": 0.78,
+   "coverage_max": 0.93,
+   "coverage_raw_mean": 0.798,
+   "width_mean": 42.4457,
+   "rmse_mean": 13.9149,
+   "n_cal": 25,
+   "n_test": 100,
+   "theory_sd": 0.0758,
+   "bins": {
+    "-30": {
+     "n": 20.0,
+     "coverage": 0.85,
+     "se": 0.078,
+     "width": 15.645
+    },
+    "30-80": {
+     "n": 33.0,
+     "coverage": 0.855,
+     "se": 0.059,
+     "width": 47.637
+    },
+    "80-": {
+     "n": 47.0,
+     "coverage": 0.83,
+     "se": 0.053,
+     "width": 50.205
+    }
+   },
+   "redraw_sd_mean": 0.0676,
+   "redraw_range": [
+    0.48,
+    0.98
+   ]
+  },
+  "HistGB|split|0.1": {
+   "coverage_mean": 0.934,
+   "coverage_min": 0.92,
+   "coverage_max": 0.95,
+   "coverage_raw_mean": 0.924,
+   "width_mean": 55.4612,
+   "rmse_mean": 13.9149,
+   "n_cal": 25,
+   "n_test": 100,
+   "theory_sd": 0.0513,
+   "bins": {
+    "-30": {
+     "n": 20.0,
+     "coverage": 1.0,
+     "se": 0.0,
+     "width": 46.188
+    },
+    "30-80": {
+     "n": 33.0,
+     "coverage": 0.958,
+     "se": 0.031,
+     "width": 57.646
+    },
+    "80-": {
+     "n": 47.0,
+     "coverage": 0.889,
+     "se": 0.045,
+     "width": 57.874
+    }
+   },
+   "redraw_sd_mean": 0.0454,
+   "redraw_range": [
+    0.7000000000000001,
+    1.0
+   ]
+  },
+  "HistGB|split|0.2": {
+   "coverage_mean": 0.836,
+   "coverage_min": 0.78,
+   "coverage_max": 0.88,
+   "coverage_raw_mean": 0.784,
+   "width_mean": 38.3861,
+   "rmse_mean": 13.9149,
+   "n_cal": 25,
+   "n_test": 100,
+   "theory_sd": 0.0758,
+   "bins": {
+    "-30": {
+     "n": 20.0,
+     "coverage": 1.0,
+     "se": 0.0,
+     "width": 34.562
+    },
+    "30-80": {
+     "n": 33.0,
+     "coverage": 0.824,
+     "se": 0.065,
+     "width": 39.342
+    },
+    "80-": {
+     "n": 47.0,
+     "coverage": 0.774,
+     "se": 0.06,
+     "width": 39.342
+    }
+   },
+   "redraw_sd_mean": 0.0664,
+   "redraw_range": [
+    0.45,
+    0.99
+   ]
+  },
+  "LSTM|mc_dropout|0.1": {
+   "coverage_mean": 0.52,
+   "coverage_min": 0.46,
+   "coverage_max": 0.55,
+   "coverage_raw_mean": 0.448,
+   "width_mean": 15.7446,
+   "rmse_mean": 15.172,
+   "n_cal": 25,
+   "n_test": 100,
+   "theory_sd": 0.0513,
+   "bins": {
+    "-30": {
+     "n": 20.0,
+     "coverage": 0.75,
+     "se": 0.092,
+     "width": 10.394
+    },
+    "30-80": {
+     "n": 33.0,
+     "coverage": 0.37,
+     "se": 0.083,
+     "width": 13.832
+    },
+    "80-": {
+     "n": 47.0,
+     "coverage": 0.528,
+     "se": 0.073,
+     "width": 19.364
+    }
+   }
+  },
+  "LSTM|mc_dropout|0.2": {
+   "coverage_mean": 0.414,
+   "coverage_min": 0.38,
+   "coverage_max": 0.45,
+   "coverage_raw_mean": 0.348,
+   "width_mean": 12.2752,
+   "rmse_mean": 15.172,
+   "n_cal": 25,
+   "n_test": 100,
+   "theory_sd": 0.0758,
+   "bins": {
+    "-30": {
+     "n": 20.0,
+     "coverage": 0.61,
+     "se": 0.106,
+     "width": 8.138
+    },
+    "30-80": {
+     "n": 33.0,
+     "coverage": 0.273,
+     "se": 0.075,
+     "width": 10.777
+    },
+    "80-": {
+     "n": 47.0,
+     "coverage": 0.43,
+     "se": 0.072,
+     "width": 15.087
+    }
+   }
+  },
+  "LSTM|normalized|0.1": {
+   "coverage_mean": 0.974,
+   "coverage_min": 0.95,
+   "coverage_max": 1.0,
+   "coverage_raw_mean": 0.974,
+   "width_mean": 74.341,
+   "rmse_mean": 15.2044,
+   "n_cal": 25,
+   "n_test": 100,
+   "theory_sd": 0.0513,
+   "bins": {
+    "-30": {
+     "n": 20.0,
+     "coverage": 1.0,
+     "se": 0.0,
+     "width": 41.581
+    },
+    "30-80": {
+     "n": 33.0,
+     "coverage": 0.945,
+     "se": 0.034,
+     "width": 66.481
+    },
+    "80-": {
+     "n": 47.0,
+     "coverage": 0.983,
+     "se": 0.014,
+     "width": 93.8
+    }
+   },
+   "redraw_sd_mean": 0.0373,
+   "redraw_range": [
+    0.68,
+    1.0
+   ]
+  },
+  "LSTM|normalized|0.2": {
+   "coverage_mean": 0.84,
+   "coverage_min": 0.68,
+   "coverage_max": 0.95,
+   "coverage_raw_mean": 0.818,
+   "width_mean": 44.0265,
+   "rmse_mean": 15.2044,
+   "n_cal": 25,
+   "n_test": 100,
+   "theory_sd": 0.0758,
+   "bins": {
+    "-30": {
+     "n": 20.0,
+     "coverage": 0.97,
+     "se": 0.029,
+     "width": 27.249
+    },
+    "30-80": {
+     "n": 33.0,
+     "coverage": 0.697,
+     "se": 0.072,
+     "width": 38.788
+    },
+    "80-": {
+     "n": 47.0,
+     "coverage": 0.885,
+     "se": 0.041,
+     "width": 54.843
+    }
+   },
+   "redraw_sd_mean": 0.0627,
+   "redraw_range": [
+    0.52,
+    1.0
+   ]
+  },
+  "LSTM|split|0.1": {
+   "coverage_mean": 0.942,
+   "coverage_min": 0.89,
+   "coverage_max": 0.99,
+   "coverage_raw_mean": 0.922,
+   "width_mean": 61.3897,
+   "rmse_mean": 15.2044,
+   "n_cal": 25,
+   "n_test": 100,
+   "theory_sd": 0.0513,
+   "bins": {
+    "-30": {
+     "n": 20.0,
+     "coverage": 1.0,
+     "se": 0.0,
+     "width": 48.743
+    },
+    "30-80": {
+     "n": 33.0,
+     "coverage": 0.909,
+     "se": 0.047,
+     "width": 64.137
+    },
+    "80-": {
+     "n": 47.0,
+     "coverage": 0.94,
+     "se": 0.029,
+     "width": 64.842
+    }
+   },
+   "redraw_sd_mean": 0.037,
+   "redraw_range": [
+    0.66,
+    1.0
+   ]
+  },
+  "LSTM|split|0.2": {
+   "coverage_mean": 0.842,
+   "coverage_min": 0.75,
+   "coverage_max": 0.95,
+   "coverage_raw_mean": 0.808,
+   "width_mean": 43.8252,
+   "rmse_mean": 15.2044,
+   "n_cal": 25,
+   "n_test": 100,
+   "theory_sd": 0.0758,
+   "bins": {
+    "-30": {
+     "n": 20.0,
+     "coverage": 1.0,
+     "se": 0.0,
+     "width": 37.273
+    },
+    "30-80": {
+     "n": 33.0,
+     "coverage": 0.77,
+     "se": 0.069,
+     "width": 45.357
+    },
+    "80-": {
+     "n": 47.0,
+     "coverage": 0.826,
+     "se": 0.052,
+     "width": 45.538
+    }
+   },
+   "redraw_sd_mean": 0.0578,
+   "redraw_range": [
+    0.51,
+    1.0
+   ]
+  }
+ },
+ "FD004": {
+  "HistGB|normalized|0.1": {
+   "coverage_mean": 0.8879,
+   "coverage_min": 0.8306,
+   "coverage_max": 0.9395,
+   "coverage_raw_mean": 0.7242,
+   "width_mean": 63.5289,
+   "rmse_mean": 16.4892,
+   "n_cal": 62,
+   "n_test": 248,
+   "theory_sd": 0.0367,
+   "bins": {
+    "-30": {
+     "n": 52.0,
+     "coverage": 0.896,
+     "se": 0.039,
+     "width": 39.967
+    },
+    "30-80": {
+     "n": 61.0,
+     "coverage": 0.905,
+     "se": 0.036,
+     "width": 72.397
+    },
+    "80-": {
+     "n": 135.0,
+     "coverage": 0.877,
+     "se": 0.028,
+     "width": 68.597
+    }
+   },
+   "redraw_sd_mean": 0.0376,
+   "redraw_range": [
+    0.701612903225806,
+    0.9879032258064511
+   ]
+  },
+  "HistGB|normalized|0.2": {
+   "coverage_mean": 0.8008,
+   "coverage_min": 0.7298,
+   "coverage_max": 0.8669,
+   "coverage_raw_mean": 0.6177,
+   "width_mean": 43.4125,
+   "rmse_mean": 16.4892,
+   "n_cal": 62,
+   "n_test": 248,
+   "theory_sd": 0.0491,
+   "bins": {
+    "-30": {
+     "n": 52.0,
+     "coverage": 0.804,
+     "se": 0.054,
+     "width": 28.737
+    },
+    "30-80": {
+     "n": 61.0,
+     "coverage": 0.81,
+     "se": 0.049,
+     "width": 49.724
+    },
+    "80-": {
+     "n": 135.0,
+     "coverage": 0.796,
+     "se": 0.034,
+     "width": 46.213
+    }
+   },
+   "redraw_sd_mean": 0.0483,
+   "redraw_range": [
+    0.5564516129032251,
+    0.951612903225806
+   ]
+  },
+  "HistGB|split|0.1": {
+   "coverage_mean": 0.8911,
+   "coverage_min": 0.8024,
+   "coverage_max": 0.9476,
+   "coverage_raw_mean": 0.7177,
+   "width_mean": 54.5112,
+   "rmse_mean": 16.4892,
+   "n_cal": 62,
+   "n_test": 248,
+   "theory_sd": 0.0367,
+   "bins": {
+    "-30": {
+     "n": 52.0,
+     "coverage": 0.988,
+     "se": 0.009,
+     "width": 46.705
+    },
+    "30-80": {
+     "n": 61.0,
+     "coverage": 0.859,
+     "se": 0.044,
+     "width": 56.284
+    },
+    "80-": {
+     "n": 135.0,
+     "coverage": 0.868,
+     "se": 0.027,
+     "width": 56.717
+    }
+   },
+   "redraw_sd_mean": 0.0337,
+   "redraw_range": [
+    0.7661290322580641,
+    0.983870967741935
+   ]
+  },
+  "HistGB|split|0.2": {
+   "coverage_mean": 0.7992,
+   "coverage_min": 0.7742,
+   "coverage_max": 0.8589,
+   "coverage_raw_mean": 0.6121,
+   "width_mean": 37.7241,
+   "rmse_mean": 16.4892,
+   "n_cal": 62,
+   "n_test": 248,
+   "theory_sd": 0.0491,
+   "bins": {
+    "-30": {
+     "n": 52.0,
+     "coverage": 0.946,
+     "se": 0.03,
+     "width": 34.913
+    },
+    "30-80": {
+     "n": 61.0,
+     "coverage": 0.77,
+     "se": 0.054,
+     "width": 38.429
+    },
+    "80-": {
+     "n": 135.0,
+     "coverage": 0.756,
+     "se": 0.037,
+     "width": 38.488
+    }
+   },
+   "redraw_sd_mean": 0.0431,
+   "redraw_range": [
+    0.633064516129032,
+    0.94758064516129
+   ]
+  },
+  "LSTM|mc_dropout|0.1": {
+   "coverage_mean": 0.3911,
+   "coverage_min": 0.3589,
+   "coverage_max": 0.4234,
+   "coverage_raw_mean": 0.2653,
+   "width_mean": 12.367,
+   "rmse_mean": 15.6598,
+   "n_cal": 62,
+   "n_test": 248,
+   "theory_sd": 0.0367,
+   "bins": {
+    "-30": {
+     "n": 52.0,
+     "coverage": 0.504,
+     "se": 0.066,
+     "width": 11.319
+    },
+    "30-80": {
+     "n": 61.0,
+     "coverage": 0.252,
+     "se": 0.055,
+     "width": 10.655
+    },
+    "80-": {
+     "n": 135.0,
+     "coverage": 0.41,
+     "se": 0.042,
+     "width": 13.544
+    }
+   }
+  },
+  "LSTM|mc_dropout|0.2": {
+   "coverage_mean": 0.3121,
+   "coverage_min": 0.2782,
+   "coverage_max": 0.3427,
+   "coverage_raw_mean": 0.2056,
+   "width_mean": 9.639,
+   "rmse_mean": 15.6598,
+   "n_cal": 62,
+   "n_test": 248,
+   "theory_sd": 0.0491,
+   "bins": {
+    "-30": {
+     "n": 52.0,
+     "coverage": 0.415,
+     "se": 0.065,
+     "width": 8.835
+    },
+    "30-80": {
+     "n": 61.0,
+     "coverage": 0.19,
+     "se": 0.05,
+     "width": 8.302
+    },
+    "80-": {
+     "n": 135.0,
+     "coverage": 0.327,
+     "se": 0.04,
+     "width": 10.553
+    }
+   }
+  },
+  "LSTM|normalized|0.1": {
+   "coverage_mean": 0.9194,
+   "coverage_min": 0.875,
+   "coverage_max": 0.9516,
+   "coverage_raw_mean": 0.7726,
+   "width_mean": 60.9182,
+   "rmse_mean": 15.6599,
+   "n_cal": 62,
+   "n_test": 248,
+   "theory_sd": 0.0367,
+   "bins": {
+    "-30": {
+     "n": 52.0,
+     "coverage": 0.973,
+     "se": 0.014,
+     "width": 49.089
+    },
+    "30-80": {
+     "n": 61.0,
+     "coverage": 0.875,
+     "se": 0.041,
+     "width": 54.681
+    },
+    "80-": {
+     "n": 135.0,
+     "coverage": 0.919,
+     "se": 0.023,
+     "width": 68.293
+    }
+   },
+   "redraw_sd_mean": 0.0357,
+   "redraw_range": [
+    0.69758064516129,
+    0.9919354838709671
+   ]
+  },
+  "LSTM|normalized|0.2": {
+   "coverage_mean": 0.8032,
+   "coverage_min": 0.7218,
+   "coverage_max": 0.8669,
+   "coverage_raw_mean": 0.6306,
+   "width_mean": 42.8981,
+   "rmse_mean": 15.6599,
+   "n_cal": 62,
+   "n_test": 248,
+   "theory_sd": 0.0491,
+   "bins": {
+    "-30": {
+     "n": 52.0,
+     "coverage": 0.908,
+     "se": 0.03,
+     "width": 36.701
+    },
+    "30-80": {
+     "n": 61.0,
+     "coverage": 0.721,
+     "se": 0.056,
+     "width": 38.18
+    },
+    "80-": {
+     "n": 135.0,
+     "coverage": 0.8,
+     "se": 0.034,
+     "width": 47.417
+    }
+   },
+   "redraw_sd_mean": 0.0474,
+   "redraw_range": [
+    0.544354838709677,
+    0.94758064516129
+   ]
+  },
+  "LSTM|split|0.1": {
+   "coverage_mean": 0.9177,
+   "coverage_min": 0.871,
+   "coverage_max": 0.9597,
+   "coverage_raw_mean": 0.7371,
+   "width_mean": 55.8995,
+   "rmse_mean": 15.6599,
+   "n_cal": 62,
+   "n_test": 248,
+   "theory_sd": 0.0367,
+   "bins": {
+    "-30": {
+     "n": 52.0,
+     "coverage": 0.996,
+     "se": 0.004,
+     "width": 47.642
+    },
+    "30-80": {
+     "n": 61.0,
+     "coverage": 0.862,
+     "se": 0.043,
+     "width": 57.788
+    },
+    "80-": {
+     "n": 135.0,
+     "coverage": 0.913,
+     "se": 0.023,
+     "width": 58.227
+    }
+   },
+   "redraw_sd_mean": 0.0335,
+   "redraw_range": [
+    0.7459677419354831,
+    0.9919354838709671
+   ]
+  },
+  "LSTM|split|0.2": {
+   "coverage_mean": 0.8185,
+   "coverage_min": 0.7379,
+   "coverage_max": 0.8952,
+   "coverage_raw_mean": 0.6298,
+   "width_mean": 39.7888,
+   "rmse_mean": 15.6599,
+   "n_cal": 62,
+   "n_test": 248,
+   "theory_sd": 0.0491,
+   "bins": {
+    "-30": {
+     "n": 52.0,
+     "coverage": 0.977,
+     "se": 0.016,
+     "width": 36.54
+    },
+    "30-80": {
+     "n": 61.0,
+     "coverage": 0.761,
+     "se": 0.053,
+     "width": 40.604
+    },
+    "80-": {
+     "n": 135.0,
+     "coverage": 0.784,
+     "se": 0.035,
+     "width": 40.672
+    }
+   },
+   "redraw_sd_mean": 0.0484,
+   "redraw_range": [
+    0.6129032258064511,
+    0.951612903225806
+   ]
+  }
+ }
+}
