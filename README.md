@@ -2,15 +2,15 @@
 
 NASA C-MAPSS turbofan 데이터로 RUL(Remaining Useful Life)을 예측한 개인 프로젝트입니다.
 
-Demo: `streamlit run app/streamlit_app.py`
+**Live demo: [cmapss-rul.streamlit.app](https://cmapss-rul.streamlit.app)**
+
+[![Live demo: which engines should be opened?](results/figures/demo.png)](https://cmapss-rul.streamlit.app)
+
+"20 cycle 내 fail 가능 시 inspection" 기준으로 보면 point prediction은 13대 중 3대를 놓치고, conformal lower bound는 놓치지 않습니다 (false alarm 1 → 17).
 
 ![MC Dropout 90% interval coverage vs conformal](results/figures/hero_coverage.png)
 
 MC Dropout 90% interval의 실제 coverage는 39–52%였고, 같은 모델에 split conformal을 적용해 92–97%로 맞췄습니다.
-
-![Maintenance decision: point prediction vs lower bound (FD001)](results/figures/conformal_decision.png)
-
-"20 cycle 내 fail 가능 시 inspection" 기준으로 보면 point prediction은 13대 중 3대를 놓치고, conformal lower bound는 놓치지 않습니다 (false alarm 1 → 17).
 
 ![Best vs runner-up RMSE difference, 95% CI](results/figures/test_resolution.png)
 
@@ -78,7 +78,7 @@ Reproduce: `python scripts/conformal_experiment.py --subsets FD001 FD002 FD003 F
 
 - Calibration 1회 결과라 다른 draw에서는 lower bound 기준도 miss가 생길 수 있습니다.
 - 20 cycle은 예시 기준이며 실제 정비 규정이 아닙니다.
-- Demo(`app/streamlit_app.py`)에서 dataset, 기준(10–50 cycle), interval(90/80%)을 바꿔 볼 수 있습니다. 저장된 seed 0 결과만 읽어 torch 없이 실행됩니다.
+- [Demo](https://cmapss-rul.streamlit.app)에서 dataset, 기준(10–50 cycle), interval(90/80%)을 바꿔 볼 수 있습니다. 저장된 seed 0 결과만 읽어 torch 없이 실행됩니다.
 
 </details>
 
