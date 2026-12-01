@@ -192,7 +192,7 @@ Bias 초기화만으로도 학습되는 것으로 원인이 output scale임을 �
 
 ## Development
 
-코드 작성에 Claude(Anthropic)를 활용했습니다.
+설계와 검증은 직접 했고, 구현은 Claude의 도움을 받았습니다.
 
 ## Reproduce
 
