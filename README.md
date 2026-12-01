@@ -154,9 +154,22 @@ MC Dropout 구간은 목표보다 훨씬 좁았다(위 결과). 모델이 맞다
 
 엔진 하나의 전 구간에 같은 모델과 구간을 적용한 그림이다. 정답은 마지막 관측 시점에만 있으므로 그 이전 정답선은 마지막 라벨을 거꾸로 이어 125로 자른 것이다. 구간 경계가 들쭉날쭉한 것은 $\hat\sigma$(오차 모델 예측)가 윈도우마다 달라서이며, 평활화하지 않은 원래 출력이다.
 
-### 데모
+### 정비 판단으로 보면: 데모
 
-`app/streamlit_app.py`는 test 엔진 하나를 고르면 위 그림과 같은 예측 궤적과 90%/80% 구간을 보여준다. 모델을 다시 학습하지 않고 `conformal_experiment.py`가 저장한 seed 0 결과만 읽으므로 torch 없이 실행된다. 화면 위쪽의 엔진 그림은 팬이 예측 RUL에 비례하는 속도로 돌고, 상태(Healthy / Watch / Maintenance due)는 예측값이 아니라 구간 하한으로 정한다. 하한 20·60 cycle 기준은 예시이며 실제 정비 규정이 아니다.
+구간이 실제로 무엇을 바꾸는지 보려고 "앞으로 20 cycle 안에 고장 날 수 있으면 엔진을 연다"는 규칙을 두 가지로 적용했다. 예측값이 20 미만이면 여는 규칙과, 90% 구간 하한이 20 미만이면 여는 규칙이다.
+
+![정비 판단: 예측값 기준 vs 구간 하한 기준 (FD001)](results/figures/conformal_decision.png)
+
+| (seed 0, 기준 20 cycle) | 20 cycle 안에 고장 | 놓친 고장: 예측값 → 하한 | 불필요하게 연 엔진: 예측값 → 하한 |
+|---|---|---|---|
+| FD001 | 13 | 3 → 0 | 1 → 17 |
+| FD002 | 53 | 4 → 0 | 3 → 21 |
+| FD003 | 13 | 1 → 0 | 0 → 33 |
+| FD004 | 40 | 10 → 0 | 0 → 37 |
+
+예측값만 믿으면 고장 날 엔진을 1–10대 놓친다. 빨간 막대가 그 엔진들로, 예측(파란 점)은 기준선 위에 있지만 구간이 기준선 아래까지 내려온다. 하한으로 판단하면 네 서브셋 모두 놓친 고장이 0이고, 대가로 불필요한 정비가 17–37건 늘어난다. 이 숫자는 모델 하나, calibration 한 번(seed 0)의 결과다. 보장은 평균 90% coverage이므로 다른 calibration에서는 하한 기준도 고장을 놓칠 수 있다. 기준 20 cycle은 예시이며 실제 정비 규정이 아니다.
+
+`app/streamlit_app.py`(Streamlit)에서 데이터셋, 기준(10–50 cycle), 구간(90/80%)을 바꿔 가며 같은 그림을 보고, 막대를 누르면 그 엔진의 예측 궤적을 볼 수 있다. 모델을 다시 학습하지 않고 `conformal_experiment.py`가 저장한 seed 0 결과만 읽으므로 torch 없이 실행된다.
 
 ## 개발 방식
 
@@ -208,7 +221,7 @@ scripts/
   n_scaling.py           # test 엔진 수에 따른 delta SE 축소 실측
   conformal_experiment.py, conformal_analysis.py  # conformal 구간 → results/conformal/, 그림
 app/
-  streamlit_app.py       # 데모: 엔진을 고르면 예측 궤적 + conformal 구간 (미리 계산한 결과만 읽음)
+  streamlit_app.py       # 데모: 예측값 vs 구간 하한으로 정비 판단 비교 + 엔진별 궤적 (미리 계산한 결과만 읽음)
   requirements.txt       # 데모 배포용 최소 의존성 (torch 없음)
 results/                 # 실험 결과 JSON
 tests/                   # pytest
