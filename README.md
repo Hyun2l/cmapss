@@ -58,7 +58,9 @@ tests/                   # pytest
 2. `notebooks/03_baseline_models.ipynb` 실행 → 베이스라인 성능 확인
 3. `python scripts/run_experiment.py` → 베이스라인 + LSTM + MC Dropout 비교
 4. `python scripts/seed_stability.py` → RF vs LSTM seed 5개 반복
-5. 테스트: `pytest`
+5. `python scripts/conformal_experiment.py --subsets FD001 FD002 FD003 FD004 --seeds 5` → `python scripts/conformal_analysis.py` → conformal 구간 결과와 그림
+6. 데모: `pip install -r app/requirements.txt` 후 `streamlit run app/streamlit_app.py`
+7. 테스트: `pytest`
 
 ## Results (FD001)
 
@@ -189,6 +191,10 @@ MC Dropout 구간은 목표보다 훨씬 좁았다(위 결과). 모델이 맞다
 ![FD001 test 엔진 49의 예측 궤적과 90% 구간](results/figures/conformal_engine.png)
 
 엔진 하나의 전 구간에 같은 모델과 구간을 적용한 그림이다. 정답은 마지막 관측 시점에만 있으므로 그 이전 정답선은 마지막 라벨을 거꾸로 이어 125로 자른 것이다. 구간 경계가 들쭉날쭉한 것은 $\hat\sigma$(오차 모델 예측)가 윈도우마다 달라서이며, 평활화하지 않은 원래 출력이다.
+
+### 데모
+
+`app/streamlit_app.py`는 test 엔진 하나를 고르면 위 그림과 같은 예측 궤적과 90%/80% 구간을 보여준다. 모델을 다시 학습하지 않고 `conformal_experiment.py`가 저장한 seed 0 결과만 읽으므로 torch 없이 실행된다. 화면 위쪽의 엔진 그림은 팬이 예측 RUL에 비례하는 속도로 돌고, 상태(Healthy / Watch / Maintenance due)는 예측값이 아니라 구간 하한으로 정한다. 하한 20·60 cycle 기준은 예시이며 실제 정비 규정이 아니다.
 
 ## 개발 방식
 
