@@ -1,131 +1,35 @@
-# 항공기 엔진 잔존수명(RUL) 예측: "90% 확신"을 실제 90%로
+# C-MAPSS RUL Prediction with Calibrated Uncertainty
 
-*NASA C-MAPSS turbofan engines · 믿을 수 있는 불확실성 · 단독 프로젝트*
+NASA C-MAPSS turbofan 데이터로 RUL(Remaining Useful Life)을 예측한 개인 프로젝트입니다.
 
-![MC Dropout 90% 구간의 실제 coverage vs conformal 보정 후](results/figures/hero_coverage.png)
+Demo: `streamlit run app/streamlit_app.py`
 
-- NASA의 터보팬 엔진 시뮬레이션 데이터로, 엔진이 고장까지 몇 사이클 남았는지(RUL) 예측합니다.
-- 정비 결정에는 숫자 하나보다 **"얼마나 믿을 수 있나"**가 필요합니다. 흔히 쓰는 MC Dropout의 "90% 구간"은 실제로 **39–52%**만 맞았고, conformal prediction으로 같은 모델의 구간을 **92–97%**로 바로잡았습니다.
-- "어느 모델이 1등인가"를 말하기 전에, test 엔진 100대로는 **약 1 RMSE보다 작은 차이를 우연과 구분할 수 없다**는 것부터 측정했습니다.
+![MC Dropout 90% interval coverage vs conformal](results/figures/hero_coverage.png)
 
-| 질문 | 답 |
-|---|---|
-| 가장 정확한 모델은? | FD001 test RMSE: RandomForest **12.65**, LSTM 13.72 (평균값 예측 40.58). 단, 1·2등 차이는 거의 항상 통계적으로 구분되지 않음 |
-| 모델의 "90% 구간"을 믿어도 되나? | 같은 LSTM: MC Dropout 그대로 39–52% → conformal 보정 후 92–97% (FD001–FD004). 다른 모델(HistGB)에 붙여도 89–94% |
-| 고장 직전에는? | 오차 크기로 정규화한 conformal로 RUL < 30 구간 폭 41 → 28 cycles (FD001), coverage는 목표 근처 유지 |
+MC Dropout 90% interval의 실제 coverage는 39–52%였고, 같은 모델에 split conformal을 적용해 92–97%로 맞췄습니다.
 
-![FD001 test 엔진 49: 고장이 가까워질수록 구간이 좁아진다](results/figures/conformal_engine.png)
+![Maintenance decision: point prediction vs lower bound (FD001)](results/figures/conformal_decision.png)
 
-**내가 한 것:** 단독 프로젝트. 실험 질문과 판정 기준을 실험 전에 고정하고, 결과를 해석해 결정했습니다(경계선 결과에서 논문화를 접은 것 포함). EDA와 베이스라인은 직접 작성했고, 이후 코드는 Claude를 활용했습니다([개발 방식](#개발-방식)).
+"20 cycle 내 fail 가능 시 inspection" 기준으로 보면 point prediction은 13대 중 3대를 놓치고, conformal lower bound는 놓치지 않습니다 (false alarm 1 → 17).
 
-**한계:** 시뮬레이션 데이터이고, 모델은 문헌 최고 수준보다 약 1 RMSE 약합니다. conformal 보장은 calibration과 test가 교환 가능하다는 가정 아래의 평균 보장입니다.
+![Best vs runner-up RMSE difference, 95% CI](results/figures/test_resolution.png)
 
-**데모:** `streamlit run app/streamlit_app.py` (엔진을 고르면 예측 궤적과 구간, 미리 계산한 결과만 읽음)
+Test set이 엔진 100대라 RMSE 차이 ~1 미만은 noise와 구분되지 않습니다. 1·2등 모델 차이는 대부분 이 범위 안입니다.
+
+**Limitations:** simulation data이며, SOTA 대비 RMSE가 약 1 높습니다.
 
 ---
 
-## Results (FD001)
+## Details
 
-**평가 기준**
-- test = 엔진 100대 각각의 마지막 윈도우 1개.
-- **capped**: 정답 RUL도 학습 라벨과 같이 125로 자른 값(문헌 비교 기준). **raw**: `RUL_FD001.txt` 원본(125 초과 엔진 11대에서 모델이 구조적으로 손해).
-- val = 엔진 20대의 모든 슬라이딩 윈도우. PHM score는 합계라 샘플 수가 다른 val/test끼리 비교 X.
-- 단일 실행은 seed 42 (`python scripts/run_experiment.py`).
+### Conformal prediction
 
-| 모델 | val RMSE | test RMSE (capped) | test RMSE (raw) | PHM (capped) |
-|---|---|---|---|---|
-| naive (train RUL 평균) | — | 40.58 | 41.89 | — |
-| Ridge | 18.34 | 17.73 | 19.03 | 605 |
-| RandomForest | 12.28 | **12.65** | **13.90** | **260** |
-| LSTM | **11.72** | 13.72 | 14.97 | 346 |
-| LSTM + MC Dropout (100 samples) | — | 13.64 | 14.91 | 341 |
+Calibration 엔진의 residual quantile로 interval 폭을 정합니다. 모델 가정 없이 calibration/test exchangeability만 필요하고, coverage 보장은 calibration draw에 대한 평균입니다.
 
-트리 모델 입력은 윈도우 요약 통계(마지막값·평균·기울기, 14×3=42개), LSTM 입력은 (30, 14) 시퀀스 그대로.
+<details>
+<summary>Method · results by subset · limitations</summary>
 
-**seed 5개 반복** (`scripts/seed_stability.py`, capped)
-
-| 모델 | val RMSE | test RMSE |
-|---|---|---|
-| RandomForest | 12.27 ± 0.04 | **12.64 ± 0.12** |
-| LSTM | **11.86 ± 0.29** | 13.80 ± 0.48 |
-
-- **LSTM은 5개 seed 모두에서 val은 이기고 test는 RandomForest에 진다.** FD001은 운전 조건과 고장 모드가 하나씩뿐이라, 기울기로 열화 속도를 넣어준 트리 모델이 충분히 강하다. 또 val(모든 윈도우, 건강 구간 비중 큼)과 test(엔진당 마지막 윈도우)는 RUL 분포가 달라, val 순위가 test 순위를 보장하지 않는다. LSTM은 seed에 따른 편차도 RF보다 4배 크다.
-- **MC Dropout** 80% 예측구간의 실제 포함률은 **39%**(목표 80%). dropout이 만드는 모델 불확실성(epistemic)만 잡고 데이터 잡음(aleatoric)은 반영하지 못해 구간이 너무 좁다(과신). 그래도 예측 표준편차와 실제 절대오차의 상관이 **0.30**으로, 불확실성이 큰 곳에서 더 틀리는 경향은 잡는다. 보정한 결과는 아래 [보장 있는 예측 구간](#보장-있는-예측-구간-conformal-prediction) 절.
-- **구간별 LSTM 오차**(capped): 실제 RUL 0–50에서 RMSE **4.11**, 50–100에서 19.75, 100 이상에서 11.19. **고장이 임박한 구간에서 가장 정확**하며, 이는 예지정비에서 가장 중요한 구간이다. 50–100은 열화가 막 시작되는 전환 구간이라 가장 어렵다.
-
-### 알려진 함정: 타깃 스케일
-원본 RUL(평균 약 81)을 그대로 타깃으로 쓰면 LSTM이 입력과 무관한 상수를 출력 (예측 std = 0).
-원인은 **출력 크기 불일치**다. 초기 출력은 0 근처인데, Adam은 스텝당 파라미터를 약 lr만큼만 움직여 출력을 81까지 끌어올리는 데 수천 스텝이 걸린다. 그동안 은닉 상태가 포화되어 입력 정보가 사라지는 현상 발생.
-
-| 설정 (각 8 epoch) | val RMSE | 예측 평균 | 예측 std |
-|---|---|---|---|
-| A. 원본 타깃 | 63.48 | 32.1 | 0.00 |
-| B. 원본 타깃 + 출력 bias를 평균으로 초기화 | 21.20 | 81.6 | 25.8 |
-| C. 타깃 / 125 (채택) | **13.10** | 81.9 | 40.8 |
-
-A는 40 epoch가 지나서야 평균 예측 수준(41.8)에 도달한다. B처럼 출력 시작점만 맞춰도 학습되므로 원인이 출력 크기라는 것을 확인했고, 출력·손실·기울기 크기를 모두 1 근처로 맞추는 C를 채택. `python scripts/diag_target_scaling.py`로 재현가능.
-
-## 평가 방법론: test 세트는 얼마나 작은 차이를 구분하나
-
-C-MAPSS test는 엔진당 마지막 윈도우 하나라 FD001/FD003은 100개, FD002/FD004는 259/248개 점수의 평균이다.
-두 모델의 test RMSE가 0.3 차이 날 때 그게 모델 차이인지 test 엔진 표본의 우연인지 확인하려고, 같은 프로토콜로 FD001–FD004 × seed 10개 × 모델 5개(Ridge, RandomForest, HistGB, LSTM, 1D-CNN)를 돌렸다.
-
-- 프로토콜 (모든 서브셋 동일): 표준 센서 14개, 윈도우 30, RUL cap 125, 운영조건이 여럿이면 조건별 MinMax(train 엔진에서만 fit), 엔진 단위 train/val 분할
-- `python scripts/judgement_experiment.py --subsets FD001 FD002 FD003 FD004 --seeds 10` (1D-CNN은 `--models CNN --append`로 추가) → `python scripts/judgement_analysis.py` → `python scripts/delta_check.py`
-
-![test 1·2등 RMSE 차이의 95% 구간](results/figures/test_resolution.png)
-
-한 줄이 seed 하나의 test 1등과 2등 차이와 95% 구간이다(`python scripts/plot_resolution.py`). 구간이 0을 지나면 두 모델을 구분할 수 없다.
-
-**test 1·2등 차이의 95% 구간** (seed 10개 중앙값, capped)
-
-| | 엔진 수 | 평균 1·2등 차이 | 그 차이의 seed 간 std | 95% 구간 반폭 | 구간이 0을 포함한 seed | 반폭 1.0에 필요한 엔진 | 반폭 0.5에 필요한 엔진 |
-|---|---|---|---|---|---|---|---|
-| FD001 | 100 | 0.29 | 0.23 | 1.07 | 10/10 | 112 | 448 |
-| FD002 | 259 | 0.32 | 0.18 | 1.02 | 10/10 | 258 | 1030 |
-| FD003 | 100 | 0.37 | 0.29 | 1.53 | 10/10 | 249 | 994 |
-| FD004 | 248 | 0.48 | 0.30 | 0.94 | 9/10 | 222 | 887 |
-
-- **test 1·2등은 거의 항상 통계적으로 구분되지 않는다.** 이 test 세트들은 약 1 RMSE(FD003은 1.5)보다 작은 개선을 우연과 구분하지 못한다. 1등 모델 seed 평균과 2등 모델 seed 평균의 차이도 FD001 0.03, FD003 0.00(RF와 HistGB)으로 이보다 훨씬 작다.
-- **seed 간 std는 이 불확실성을 보여주지 못한다.** 차이의 seed std는 0.2–0.3인데 test 표본에서 오는 표준오차는 0.5–0.8(=반폭/1.96)이다. 학습 seed를 바꿔도 test 엔진은 그대로이기 때문이다. "± std"만으로 개선을 주장하면 불확실성을 2–3배 작게 보게 된다.
-- 1등 모델은 데이터마다 다르다: FD001 RF/HistGB(구분 불가), FD002·FD003 HistGB, FD004 LSTM(seed 10개 중 9개). 조건 6개 + 고장모드 2개인 FD004에서만 시퀀스 모델이 일관되게 이긴다. 1D-CNN은 어느 서브셋에서도 1등을 못 했지만(FD001 13.68, FD004 15.88) FD004에서는 트리 모델(HistGB 16.01, RF 16.62)보다 나았다.
-
-**사전 등록 판정과 사후 결과.** 판정 규칙은 실험 전에 `scripts/judgement_analysis.py`에 고정했다. 기준 A: test 1·2등 95% 구간 반폭 중앙값이 1.0 이상(이보다 작은 개선을 구분 못 함). 기준 B: test처럼 자른 val이 모델 선택의 regret을 표준오차 2배 넘게 줄임. 서브셋 2개 이상에서 A 또는 B가 성립하면 논문화(GO).
-
-| | 모델 4개 (사전 등록) | 모델 5개 (1D-CNN 추가, 사후) |
-|---|---|---|
-| 기준 A 반폭 FD001/002/003/004 | 1.07 / 1.06 / 1.53 / 1.06 → **4/4** | 1.07 / 1.02 / 1.53 / 0.94 → **3/4** |
-| 기준 B regret 개선 ± SE | −0.13±0.12 / 0.09±0.05 / 0.19±0.11 / −0.16±0.16 → **0/4** | −0.41±0.27 / 0.04±0.07 / 0.23±0.11 / −0.19±0.18 → **1/4** |
-| 판정 | GO (임계값을 1.1로 올리면 A 1/4) | GO |
-
-규칙상으로는 GO였지만 임계값 바로 위였고, 모델 하나를 더하자 두 기준이 모두 바뀌었다. 판정이 이 정도로 흔들린다는 것 자체가 결론이라고 보고 논문화하지 않았다. 사전 등록 결과는 커밋 `Add FD002-FD004 raw data and judgement experiment results`의 `summary.json`에 있다.
-
-### 닫힌 식: delta method
-
-구간을 bootstrap 없이 식으로 구하면 무엇이 반폭을 결정하는지 보인다. 엔진 $i$의 제곱오차를 $a_i=e_{a,i}^2,\ b_i=e_{b,i}^2$, $R_a=\sqrt{\bar a}$라 하면 $\text{RMSE}_a-\text{RMSE}_b=g(\bar a,\bar b)$, $g(u,v)=\sqrt u-\sqrt v$이고, 1차 근사(기울기 $1/2R_a,\ -1/2R_b$)로
-
-$$\mathrm{SE}(\text{RMSE}_a-\text{RMSE}_b)\approx\frac{1}{\sqrt n}\,\mathrm{sd}\!\left(\frac{a_i}{2R_a}-\frac{b_i}{2R_b}\right)$$
-
-엔진끼리 독립이라는 가정만 쓴다. 오차가 평균 0, 표준편차 $\sigma$, 두 모델 오차 상관 $\rho$인 정규분포라면 $\mathrm{Var}(e^2)=2\sigma^4$, $\mathrm{Cov}(e_a^2,e_b^2)=2\rho^2\sigma^4$를 넣어
-
-$$\mathrm{SE}\approx\sigma\sqrt{\frac{1-\rho^2}{n}}$$
-
-오차 자체의 차이 $e_a-e_b$의 표준편차 $\sigma\sqrt{2(1-\rho)}$와 헷갈리기 쉽지만, RMSE는 제곱오차의 함수라 $\rho$가 아니라 $\rho^2$가 들어간다. $\rho=0, 0.5, 0.9$ 시뮬레이션(n=100)에서 실제 SE는 1.21/1.03/0.52, 이 식은 1.20/1.04/0.52, $\sqrt{2(1-\rho)}$ 식은 1.70/1.20/0.54다.
-
-- 반폭은 **모델 오차 크기 $\sigma$에 비례**하고, **엔진 수의 제곱근에 반비례**하며, **두 모델이 얼마나 다르게 틀리는지($\sqrt{1-\rho^2}$)**에 좌우된다. FD002/FD004는 엔진이 2.5배 많지만 $\sigma$가 커서 반폭이 FD001과 비슷하다. 같은 test 세트 안에서도 비교하는 쌍에 따라 해상도가 달라진다. FD003에서 RF vs HistGB($\rho\approx0.88$)는 반폭 1.51, RF vs 1D-CNN($\rho\approx0.67$)은 3.18이다. 같은 계열(트리끼리, 시퀀스 모델끼리)은 비슷하게 틀려서 작은 차이도 보이고, 계열이 다르면 잡음이 커진다.
-- 실측 검산 (`scripts/delta_check.py`): delta 반폭 1.06/1.00/1.58/0.95 vs bootstrap 1.07/1.02/1.53/0.94. 정규 근사는 0.94/0.85/1.33/0.78로 11–18% 작다. RUL 오차의 첨도가 4.4–5.0(정규분포는 3)으로 꼬리가 두꺼워서다. 그래서 필요 엔진 수는 정규 근사가 아니라 실측 delta 반폭에서 $n'=n\,(h/h')^2$로 역산했다.
-- 엔진 수 외삽 검산 (`scripts/n_scaling.py`): train 엔진의 2-fold out-of-fold 예측에서 n대를 4,000번씩 뽑아 차이의 실측 표준편차를 delta SE와 비교했다(서브셋 4개 × 모델 쌍 3개). n=50–200에서 실측/delta 비는 0.93–1.10, n=25에서는 1.03–1.13으로 delta가 약간 작게 잡는다. delta SE의 log-log 기울기는 −0.43~−0.47(이론 −0.5)로, 위 표의 필요 엔진 수가 기대는 $1/\sqrt n$ 축소가 실측으로도 성립한다.
-- 구현: `src/cmapss/protocol.py`의 `delta_rmse_diff`, `gaussian_half_width`, `engines_needed`. 정규 오차 시뮬레이션에서 bootstrap·반복 실험과 맞는지 `tests/test_protocol.py`로 확인한다.
-
-### 시도했지만 지지되지 않은 것
-
-val 순위가 test 순위와 어긋나는 원인이 "val은 모든 윈도우, test는 엔진당 마지막 윈도우"라는 분포 차이라고 보고, val도 test처럼 엔진을 임의 지점에서 잘라 평가해 봤다(`protocol.truncated_windows`). 고른 모델의 test 손해(regret)는 FD002/FD003에서 줄고 FD001/FD004에서 늘었다. 표준오차 2배를 넘은 건 FD003(0.36 → 0.13) 하나뿐이고, 모델 4개일 때는 그마저 넘지 못했다. 위 결과대로 후보 모델들이 test 해상도 안에서 비슷하면 어떤 검증 방식으로 골라도 차이가 잘 드러나지 않는다.
-
-**한계:** 모델 5개 모두 문헌 최고 수준보다 약 1 RMSE 약하다(1D-CNN을 더해도 줄지 않음). 문헌 수준 모델끼리는 $\sigma$가 작고 $\rho$가 높아 반폭이 더 작을 수 있다. LSTM/CNN early stopping은 모든-윈도우 val 기준으로 고정, test 엔진은 공식 세트 하나로 고정.
-
-## 보장 있는 예측 구간: conformal prediction
-
-MC Dropout 구간은 목표보다 훨씬 좁았다(위 결과). 모델이 맞다는 가정 없이, calibration 점과 test 점이 교환 가능(exchangeable)하다는 가정 하나로 coverage를 보장하는 split conformal을 붙였다.
+MC Dropout 구간은 목표보다 훨씬 좁았다(위 그림). 모델이 맞다는 가정 없이, calibration 점과 test 점이 교환 가능(exchangeable)하다는 가정 하나로 coverage를 보장하는 split conformal을 붙였다.
 
 - **분할:** train 엔진을 엔진 단위로 학습 60% / 검증 15% / calibration 25%로 나눈다(FD001·FD003 calibration 25대, FD002·FD004 62–65대).
 - **calibration 점수:** test와 같은 방식으로 엔진마다 임의 지점에서 잘라 마지막 윈도우 하나를 쓴다(`protocol.truncated_windows`). 모든 슬라이딩 윈도우를 쓰면 수명 초반이 과대 대표되고 같은 엔진의 점수끼리 상관이 있어 test 점과 교환 가능하지 않다.
@@ -154,11 +58,12 @@ MC Dropout 구간은 목표보다 훨씬 좁았다(위 결과). 모델이 맞다
 
 엔진 하나의 전 구간에 같은 모델과 구간을 적용한 그림이다. 정답은 마지막 관측 시점에만 있으므로 그 이전 정답선은 마지막 라벨을 거꾸로 이어 125로 자른 것이다. 구간 경계가 들쭉날쭉한 것은 $\hat\sigma$(오차 모델 예측)가 윈도우마다 달라서이며, 평활화하지 않은 원래 출력이다.
 
-### 정비 판단으로 보면: 데모
+</details>
+
+<details>
+<summary>Maintenance decision · all subsets</summary>
 
 구간이 실제로 무엇을 바꾸는지 보려고 "앞으로 20 cycle 안에 고장 날 수 있으면 엔진을 연다"는 규칙을 두 가지로 적용했다. 예측값이 20 미만이면 여는 규칙과, 90% 구간 하한이 20 미만이면 여는 규칙이다.
-
-![정비 판단: 예측값 기준 vs 구간 하한 기준 (FD001)](results/figures/conformal_decision.png)
 
 | (seed 0, 기준 20 cycle) | 20 cycle 안에 고장 | 놓친 고장: 예측값 → 하한 | 불필요하게 연 엔진: 예측값 → 하한 |
 |---|---|---|---|
@@ -171,13 +76,145 @@ MC Dropout 구간은 목표보다 훨씬 좁았다(위 결과). 모델이 맞다
 
 `app/streamlit_app.py`(Streamlit)에서 데이터셋, 기준(10–50 cycle), 구간(90/80%)을 바꿔 가며 같은 그림을 보고, 막대를 누르면 그 엔진의 예측 궤적을 볼 수 있다. 모델을 다시 학습하지 않고 `conformal_experiment.py`가 저장한 seed 0 결과만 읽으므로 torch 없이 실행된다.
 
-## 개발 방식
+</details>
 
-EDA와 베이스라인(2026년 9월까지)은 직접 작성했다. 2026-10-14 프로젝트 구조 정리와 2026-10-17 LSTM·MC Dropout부터는 Claude(Anthropic)를 본격적으로 사용해 코드와 문서를 작성했다. 실험 질문, 판정 기준의 사전 고정, 결과 해석과 결정(예: 경계선 결과에서 논문화를 접은 것)은 직접 했고, 모든 수치는 저장소의 스크립트로 재현된다.
+### Test set resolution
 
-## 재현하기
+FD001–FD004 × seed 10 × 모델 5개를 같은 protocol로 돌려, test 1·2등 RMSE 차이의 95% CI를 delta method와 bootstrap으로 계산했습니다. Seed std로는 이 불확실성이 2–3배 작게 잡힙니다.
 
-### Setup
+<details>
+<summary>Tables · pre-registered decision rule</summary>
+
+C-MAPSS test는 엔진당 마지막 윈도우 하나라 FD001/FD003은 100개, FD002/FD004는 259/248개 점수의 평균이다.
+두 모델의 test RMSE가 0.3 차이 날 때 그게 모델 차이인지 test 엔진 표본의 우연인지 확인하려고, 같은 프로토콜로 FD001–FD004 × seed 10개 × 모델 5개(Ridge, RandomForest, HistGB, LSTM, 1D-CNN)를 돌렸다.
+
+- 프로토콜 (모든 서브셋 동일): 표준 센서 14개, 윈도우 30, RUL cap 125, 운영조건이 여럿이면 조건별 MinMax(train 엔진에서만 fit), 엔진 단위 train/val 분할
+- `python scripts/judgement_experiment.py --subsets FD001 FD002 FD003 FD004 --seeds 10` (1D-CNN은 `--models CNN --append`로 추가) → `python scripts/judgement_analysis.py` → `python scripts/delta_check.py`
+
+한 줄이 seed 하나의 test 1등과 2등 차이와 95% 구간이다(`python scripts/plot_resolution.py`). 구간이 0을 지나면 두 모델을 구분할 수 없다.
+
+**test 1·2등 차이의 95% 구간** (seed 10개 중앙값, capped)
+
+| | 엔진 수 | 평균 1·2등 차이 | 그 차이의 seed 간 std | 95% 구간 반폭 | 구간이 0을 포함한 seed | 반폭 1.0에 필요한 엔진 | 반폭 0.5에 필요한 엔진 |
+|---|---|---|---|---|---|---|---|
+| FD001 | 100 | 0.29 | 0.23 | 1.07 | 10/10 | 112 | 448 |
+| FD002 | 259 | 0.32 | 0.18 | 1.02 | 10/10 | 258 | 1030 |
+| FD003 | 100 | 0.37 | 0.29 | 1.53 | 10/10 | 249 | 994 |
+| FD004 | 248 | 0.48 | 0.30 | 0.94 | 9/10 | 222 | 887 |
+
+- **test 1·2등은 거의 항상 통계적으로 구분되지 않는다.** 이 test 세트들은 약 1 RMSE(FD003은 1.5)보다 작은 개선을 우연과 구분하지 못한다. 1등 모델 seed 평균과 2등 모델 seed 평균의 차이도 FD001 0.03, FD003 0.00(RF와 HistGB)으로 이보다 훨씬 작다.
+- **seed 간 std는 이 불확실성을 보여주지 못한다.** 차이의 seed std는 0.2–0.3인데 test 표본에서 오는 표준오차는 0.5–0.8(=반폭/1.96)이다. 학습 seed를 바꿔도 test 엔진은 그대로이기 때문이다. "± std"만으로 개선을 주장하면 불확실성을 2–3배 작게 보게 된다.
+- 1등 모델은 데이터마다 다르다: FD001 RF/HistGB(구분 불가), FD002·FD003 HistGB, FD004 LSTM(seed 10개 중 9개). 조건 6개 + 고장모드 2개인 FD004에서만 시퀀스 모델이 일관되게 이긴다. 1D-CNN은 어느 서브셋에서도 1등을 못 했지만(FD001 13.68, FD004 15.88) FD004에서는 트리 모델(HistGB 16.01, RF 16.62)보다 나았다.
+
+**사전 등록 판정과 사후 결과.** 판정 규칙은 실험 전에 `scripts/judgement_analysis.py`에 고정했다. 기준 A: test 1·2등 95% 구간 반폭 중앙값이 1.0 이상(이보다 작은 개선을 구분 못 함). 기준 B: test처럼 자른 val이 모델 선택의 regret을 표준오차 2배 넘게 줄임. 서브셋 2개 이상에서 A 또는 B가 성립하면 논문화(GO).
+
+| | 모델 4개 (사전 등록) | 모델 5개 (1D-CNN 추가, 사후) |
+|---|---|---|
+| 기준 A 반폭 FD001/002/003/004 | 1.07 / 1.06 / 1.53 / 1.06 → **4/4** | 1.07 / 1.02 / 1.53 / 0.94 → **3/4** |
+| 기준 B regret 개선 ± SE | −0.13±0.12 / 0.09±0.05 / 0.19±0.11 / −0.16±0.16 → **0/4** | −0.41±0.27 / 0.04±0.07 / 0.23±0.11 / −0.19±0.18 → **1/4** |
+| 판정 | GO (임계값을 1.1로 올리면 A 1/4) | GO |
+
+규칙상으로는 GO였지만 임계값 바로 위였고, 모델 하나를 더하자 두 기준이 모두 바뀌었다. 판정이 이 정도로 흔들린다는 것 자체가 결론이라고 보고 논문화하지 않았다. 사전 등록 결과는 커밋 `Add FD002-FD004 raw data and judgement experiment results`의 `summary.json`에 있다.
+
+</details>
+
+<details>
+<summary>Delta method derivation · sanity checks</summary>
+
+구간을 bootstrap 없이 식으로 구하면 무엇이 반폭을 결정하는지 보인다. 엔진 $i$의 제곱오차를 $a_i=e_{a,i}^2,\ b_i=e_{b,i}^2$, $R_a=\sqrt{\bar a}$라 하면 $\text{RMSE}_a-\text{RMSE}_b=g(\bar a,\bar b)$, $g(u,v)=\sqrt u-\sqrt v$이고, 1차 근사(기울기 $1/2R_a,\ -1/2R_b$)로
+
+$$\mathrm{SE}(\text{RMSE}_a-\text{RMSE}_b)\approx\frac{1}{\sqrt n}\,\mathrm{sd}\!\left(\frac{a_i}{2R_a}-\frac{b_i}{2R_b}\right)$$
+
+엔진끼리 독립이라는 가정만 쓴다. 오차가 평균 0, 표준편차 $\sigma$, 두 모델 오차 상관 $\rho$인 정규분포라면 $\mathrm{Var}(e^2)=2\sigma^4$, $\mathrm{Cov}(e_a^2,e_b^2)=2\rho^2\sigma^4$를 넣어
+
+$$\mathrm{SE}\approx\sigma\sqrt{\frac{1-\rho^2}{n}}$$
+
+오차 자체의 차이 $e_a-e_b$의 표준편차 $\sigma\sqrt{2(1-\rho)}$와 헷갈리기 쉽지만, RMSE는 제곱오차의 함수라 $\rho$가 아니라 $\rho^2$가 들어간다. $\rho=0, 0.5, 0.9$ 시뮬레이션(n=100)에서 실제 SE는 1.21/1.03/0.52, 이 식은 1.20/1.04/0.52, $\sqrt{2(1-\rho)}$ 식은 1.70/1.20/0.54다.
+
+- 반폭은 **모델 오차 크기 $\sigma$에 비례**하고, **엔진 수의 제곱근에 반비례**하며, **두 모델이 얼마나 다르게 틀리는지($\sqrt{1-\rho^2}$)**에 좌우된다. FD002/FD004는 엔진이 2.5배 많지만 $\sigma$가 커서 반폭이 FD001과 비슷하다. 같은 test 세트 안에서도 비교하는 쌍에 따라 해상도가 달라진다. FD003에서 RF vs HistGB($\rho\approx0.88$)는 반폭 1.51, RF vs 1D-CNN($\rho\approx0.67$)은 3.18이다. 같은 계열(트리끼리, 시퀀스 모델끼리)은 비슷하게 틀려서 작은 차이도 보이고, 계열이 다르면 잡음이 커진다.
+- 실측 검산 (`scripts/delta_check.py`): delta 반폭 1.06/1.00/1.58/0.95 vs bootstrap 1.07/1.02/1.53/0.94. 정규 근사는 0.94/0.85/1.33/0.78로 11–18% 작다. RUL 오차의 첨도가 4.4–5.0(정규분포는 3)으로 꼬리가 두꺼워서다. 그래서 필요 엔진 수는 정규 근사가 아니라 실측 delta 반폭에서 $n'=n\,(h/h')^2$로 역산했다.
+- 엔진 수 외삽 검산 (`scripts/n_scaling.py`): train 엔진의 2-fold out-of-fold 예측에서 n대를 4,000번씩 뽑아 차이의 실측 표준편차를 delta SE와 비교했다(서브셋 4개 × 모델 쌍 3개). n=50–200에서 실측/delta 비는 0.93–1.10, n=25에서는 1.03–1.13으로 delta가 약간 작게 잡는다. delta SE의 log-log 기울기는 −0.43~−0.47(이론 −0.5)로, 위 표의 필요 엔진 수가 기대는 $1/\sqrt n$ 축소가 실측으로도 성립한다.
+- 구현: `src/cmapss/protocol.py`의 `delta_rmse_diff`, `gaussian_half_width`, `engines_needed`. 정규 오차 시뮬레이션에서 bootstrap·반복 실험과 맞는지 `tests/test_protocol.py`로 확인한다.
+
+</details>
+
+<details>
+<summary>What didn't work</summary>
+
+val 순위가 test 순위와 어긋나는 원인이 "val은 모든 윈도우, test는 엔진당 마지막 윈도우"라는 분포 차이라고 보고, val도 test처럼 엔진을 임의 지점에서 잘라 평가해 봤다(`protocol.truncated_windows`). 고른 모델의 test 손해(regret)는 FD002/FD003에서 줄고 FD001/FD004에서 늘었다. 표준오차 2배를 넘은 건 FD003(0.36 → 0.13) 하나뿐이고, 모델 4개일 때는 그마저 넘지 못했다. 위 결과대로 후보 모델들이 test 해상도 안에서 비슷하면 어떤 검증 방식으로 골라도 차이가 잘 드러나지 않는다.
+
+**한계:** 모델 5개 모두 문헌 최고 수준보다 약 1 RMSE 약하다(1D-CNN을 더해도 줄지 않음). 문헌 수준 모델끼리는 $\sigma$가 작고 $\rho$가 높아 반폭이 더 작을 수 있다. LSTM/CNN early stopping은 모든-윈도우 val 기준으로 고정, test 엔진은 공식 세트 하나로 고정.
+
+</details>
+
+### Model comparison (FD001)
+
+| Model | Test RMSE |
+|---|---|
+| Mean baseline | 40.58 |
+| RandomForest (window stats, 42 features) | **12.65** |
+| LSTM (raw sequence) | 13.72 |
+
+LSTM은 seed 5개 모두 val에서는 앞서고 test에서는 뒤집니다.
+
+<details>
+<summary>Full table · seeds · MC Dropout · error by RUL range</summary>
+
+**평가 기준**
+- test = 엔진 100대 각각의 마지막 윈도우 1개.
+- **capped**: 정답 RUL도 학습 라벨과 같이 125로 자른 값(문헌 비교 기준). **raw**: `RUL_FD001.txt` 원본(125 초과 엔진 11대에서 모델이 구조적으로 손해).
+- val = 엔진 20대의 모든 슬라이딩 윈도우. PHM score는 합계라 샘플 수가 다른 val/test끼리 비교 X.
+- 단일 실행은 seed 42 (`python scripts/run_experiment.py`).
+
+| 모델 | val RMSE | test RMSE (capped) | test RMSE (raw) | PHM (capped) |
+|---|---|---|---|---|
+| naive (train RUL 평균) | — | 40.58 | 41.89 | — |
+| Ridge | 18.34 | 17.73 | 19.03 | 605 |
+| RandomForest | 12.28 | **12.65** | **13.90** | **260** |
+| LSTM | **11.72** | 13.72 | 14.97 | 346 |
+| LSTM + MC Dropout (100 samples) | — | 13.64 | 14.91 | 341 |
+
+트리 모델 입력은 윈도우 요약 통계(마지막값·평균·기울기, 14×3=42개), LSTM 입력은 (30, 14) 시퀀스 그대로.
+
+**seed 5개 반복** (`scripts/seed_stability.py`, capped)
+
+| 모델 | val RMSE | test RMSE |
+|---|---|---|
+| RandomForest | 12.27 ± 0.04 | **12.64 ± 0.12** |
+| LSTM | **11.86 ± 0.29** | 13.80 ± 0.48 |
+
+- **LSTM은 5개 seed 모두에서 val은 이기고 test는 RandomForest에 진다.** FD001은 운전 조건과 고장 모드가 하나씩뿐이라, 기울기로 열화 속도를 넣어준 트리 모델이 충분히 강하다. 또 val(모든 윈도우, 건강 구간 비중 큼)과 test(엔진당 마지막 윈도우)는 RUL 분포가 달라, val 순위가 test 순위를 보장하지 않는다. LSTM은 seed에 따른 편차도 RF보다 4배 크다.
+- **MC Dropout** 80% 예측구간의 실제 포함률은 **39%**(목표 80%). dropout이 만드는 모델 불확실성(epistemic)만 잡고 데이터 잡음(aleatoric)은 반영하지 못해 구간이 너무 좁다(과신). 그래도 예측 표준편차와 실제 절대오차의 상관이 **0.30**으로, 불확실성이 큰 곳에서 더 틀리는 경향은 잡는다.
+- **구간별 LSTM 오차**(capped): 실제 RUL 0–50에서 RMSE **4.11**, 50–100에서 19.75, 100 이상에서 11.19. **고장이 임박한 구간에서 가장 정확**하며, 이는 예지정비에서 가장 중요한 구간이다. 50–100은 열화가 막 시작되는 전환 구간이라 가장 어렵다.
+
+</details>
+
+<details>
+<summary>Pitfall: LSTM outputs a constant (target scale)</summary>
+
+원본 RUL(평균 약 81)을 그대로 타깃으로 쓰면 LSTM이 입력과 무관한 상수를 출력 (예측 std = 0).
+원인은 **출력 크기 불일치**다. 초기 출력은 0 근처인데, Adam은 스텝당 파라미터를 약 lr만큼만 움직여 출력을 81까지 끌어올리는 데 수천 스텝이 걸린다. 그동안 은닉 상태가 포화되어 입력 정보가 사라지는 현상 발생.
+
+| 설정 (각 8 epoch) | val RMSE | 예측 평균 | 예측 std |
+|---|---|---|---|
+| A. 원본 타깃 | 63.48 | 32.1 | 0.00 |
+| B. 원본 타깃 + 출력 bias를 평균으로 초기화 | 21.20 | 81.6 | 25.8 |
+| C. 타깃 / 125 (채택) | **13.10** | 81.9 | 40.8 |
+
+A는 40 epoch가 지나서야 평균 예측 수준(41.8)에 도달한다. B처럼 출력 시작점만 맞춰도 학습되므로 원인이 출력 크기라는 것을 확인했고, 출력·손실·기울기 크기를 모두 1 근처로 맞추는 C를 채택. `python scripts/diag_target_scaling.py`로 재현가능.
+
+</details>
+
+## Development
+
+코드 작성에 Claude(Anthropic)를 활용했습니다.
+
+## Reproduce
+
+<details>
+<summary>Setup · structure · workflow</summary>
+
+#### Setup
 
 ```bash
 conda create -n cmapss python=3.11 -y
@@ -189,7 +226,7 @@ pip install -e ".[dl]"            # LSTM / MC Dropout 실험을 돌릴 때만
 `pip install -e .`로 `src/cmapss` 패키지가 설치되므로 노트북/테스트 어디서든 `from cmapss... import ...`가 동작합니다.
 VS Code / Jupyter 커널은 `cmapss` env를 선택.
 
-### Project structure
+#### Project structure
 
 ```
 configs/config.yaml      # 데이터셋, 경로, 전처리 하이퍼파라미터 (단일 진실 공급원)
@@ -227,7 +264,7 @@ results/                 # 실험 결과 JSON
 tests/                   # pytest
 ```
 
-### Workflow
+#### Workflow
 
 1. `notebooks/02_preprocessing.ipynb` 실행 → `data/interim`, `data/processed` 생성
 2. `notebooks/03_baseline_models.ipynb` 실행 → 베이스라인 성능 확인
@@ -237,7 +274,10 @@ tests/                   # pytest
 6. 데모: `pip install -r app/requirements.txt` 후 `streamlit run app/streamlit_app.py`
 7. 테스트: `pytest`
 
-## Dataset overview (sensor descriptions from the paper)
+</details>
+
+<details>
+<summary>Sensor descriptions</summary>
 
 | Column | Symbol | Description |
 |---|---|---|
@@ -262,3 +302,5 @@ tests/                   # pytest
 | sensor_19 | PCNfR_dmd | Demanded corrected fan speed (요구/설정 보정 팬속도) |
 | sensor_20 | W31 | HPT coolant bleed (고압터빈 냉각공기 블리드) |
 | sensor_21 | W32 | LPT coolant bleed (저압터빈 냉각공기 블리드) |
+
+</details>
