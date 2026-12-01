@@ -1,66 +1,28 @@
-# CMAPSS RUL Prediction
+# 항공기 엔진 잔존수명(RUL) 예측: "90% 확신"을 실제 90%로
 
-NASA CMAPSS 데이터를 활용해 항공 엔진의 잔여수명(RUL)을 예측하는 머신러닝 프로젝트
+*NASA C-MAPSS turbofan engines · 믿을 수 있는 불확실성 · 단독 프로젝트*
 
-## Setup
+![MC Dropout 90% 구간의 실제 coverage vs conformal 보정 후](results/figures/hero_coverage.png)
 
-```bash
-conda create -n cmapss python=3.11 -y
-conda activate cmapss
-pip install -r requirements.txt   # = pip install -e ".[dev]"
-pip install -e ".[dl]"            # LSTM / MC Dropout 실험을 돌릴 때만
-```
+- NASA의 터보팬 엔진 시뮬레이션 데이터로, 엔진이 고장까지 몇 사이클 남았는지(RUL) 예측합니다.
+- 정비 결정에는 숫자 하나보다 **"얼마나 믿을 수 있나"**가 필요합니다. 흔히 쓰는 MC Dropout의 "90% 구간"은 실제로 **39–52%**만 맞았고, conformal prediction으로 같은 모델의 구간을 **92–97%**로 바로잡았습니다.
+- "어느 모델이 1등인가"를 말하기 전에, test 엔진 100대로는 **약 1 RMSE보다 작은 차이를 우연과 구분할 수 없다**는 것부터 측정했습니다.
 
-`pip install -e .`로 `src/cmapss` 패키지가 설치되므로 노트북/테스트 어디서든 `from cmapss... import ...`가 동작합니다.
-VS Code / Jupyter 커널은 `cmapss` env를 선택.
+| 질문 | 답 |
+|---|---|
+| 가장 정확한 모델은? | FD001 test RMSE: RandomForest **12.65**, LSTM 13.72 (평균값 예측 40.58). 단, 1·2등 차이는 거의 항상 통계적으로 구분되지 않음 |
+| 모델의 "90% 구간"을 믿어도 되나? | 같은 LSTM: MC Dropout 그대로 39–52% → conformal 보정 후 92–97% (FD001–FD004). 다른 모델(HistGB)에 붙여도 89–94% |
+| 고장 직전에는? | 오차 크기로 정규화한 conformal로 RUL < 30 구간 폭 41 → 28 cycles (FD001), coverage는 목표 근처 유지 |
 
-## Project structure
+![FD001 test 엔진 49: 고장이 가까워질수록 구간이 좁아진다](results/figures/conformal_engine.png)
 
-```
-configs/config.yaml      # 데이터셋, 경로, 전처리 하이퍼파라미터 (단일 진실 공급원)
-data/raw/                # 원본 CMAPSS txt (git 추적)
-data/interim/            # RUL 라벨링된 DataFrame (생성물, git 제외)
-data/processed/          # 모델 입력 배열 .npy (생성물, git 제외)
-notebooks/
-  01_EDA.ipynb
-  02_preprocessing.ipynb # interim/processed 생성
-  03_baseline_models.ipynb
-src/cmapss/
-  config.py              # load_config(), raw_files()
-  data.py                # 컬럼 정의, 로더
-  features.py            # 죽은 센서, RUL 라벨, split, 스케일링, 윈도우
-  models.py              # 베이스라인 모델 (Ridge, RandomForest, HistGB)
-  lstm.py                # LSTM + MC Dropout 불확실성 추정, 시퀀스 모델 공용 학습 루프
-  cnn.py                 # 1D-CNN (시간축 합성곱 + flatten)
-  protocol.py            # 검증 프로토콜, paired bootstrap, delta method 구간
-  conformal.py           # split·normalized conformal 구간, coverage 분포, 구간별 coverage
-  evaluate.py            # RMSE, PHM score, naive baseline, coverage
-  viz.py                 # 시각화
-scripts/
-  run_experiment.py      # 베이스라인 vs LSTM vs MC Dropout 비교 → results/experiment_results.json
-  seed_stability.py      # RF vs LSTM을 seed 5개로 반복 (결과가 우연인지 확인)
-  diag_target_scaling.py # LSTM 학습 실패(상수 출력) 진단
-  judgement_experiment.py, judgement_analysis.py  # FD001–FD004 × seed 10 → results/judgement/
-  delta_check.py         # delta method 반폭 vs bootstrap 검산
-  plot_resolution.py     # README 그림 → results/figures/
-  n_scaling.py           # test 엔진 수에 따른 delta SE 축소 실측
-  conformal_experiment.py, conformal_analysis.py  # conformal 구간 → results/conformal/, 그림
-app/
-  streamlit_app.py       # 데모: 엔진을 고르면 예측 궤적 + conformal 구간 (미리 계산한 결과만 읽음)
-  requirements.txt       # 데모 배포용 최소 의존성 (torch 없음)
-results/                 # 실험 결과 JSON
-tests/                   # pytest
-```
+**내가 한 것:** 단독 프로젝트. 실험 질문과 판정 기준을 실험 전에 고정하고, 결과를 해석해 결정했습니다(경계선 결과에서 논문화를 접은 것 포함). EDA와 베이스라인은 직접 작성했고, 이후 코드는 Claude를 활용했습니다([개발 방식](#개발-방식)).
 
-## Workflow
+**한계:** 시뮬레이션 데이터이고, 모델은 문헌 최고 수준보다 약 1 RMSE 약합니다. conformal 보장은 calibration과 test가 교환 가능하다는 가정 아래의 평균 보장입니다.
 
-1. `notebooks/02_preprocessing.ipynb` 실행 → `data/interim`, `data/processed` 생성
-2. `notebooks/03_baseline_models.ipynb` 실행 → 베이스라인 성능 확인
-3. `python scripts/run_experiment.py` → 베이스라인 + LSTM + MC Dropout 비교
-4. `python scripts/seed_stability.py` → RF vs LSTM seed 5개 반복
-5. `python scripts/conformal_experiment.py --subsets FD001 FD002 FD003 FD004 --seeds 5` → `python scripts/conformal_analysis.py` → conformal 구간 결과와 그림
-6. 데모: `pip install -r app/requirements.txt` 후 `streamlit run app/streamlit_app.py`
-7. 테스트: `pytest`
+**데모:** `streamlit run app/streamlit_app.py` (엔진을 고르면 예측 궤적과 구간, 미리 계산한 결과만 읽음)
+
+---
 
 ## Results (FD001)
 
@@ -199,6 +161,68 @@ MC Dropout 구간은 목표보다 훨씬 좁았다(위 결과). 모델이 맞다
 ## 개발 방식
 
 EDA와 베이스라인(2026년 9월까지)은 직접 작성했다. 2026-10-14 프로젝트 구조 정리와 2026-10-17 LSTM·MC Dropout부터는 Claude(Anthropic)를 본격적으로 사용해 코드와 문서를 작성했다. 실험 질문, 판정 기준의 사전 고정, 결과 해석과 결정(예: 경계선 결과에서 논문화를 접은 것)은 직접 했고, 모든 수치는 저장소의 스크립트로 재현된다.
+
+## 재현하기
+
+### Setup
+
+```bash
+conda create -n cmapss python=3.11 -y
+conda activate cmapss
+pip install -r requirements.txt   # = pip install -e ".[dev]"
+pip install -e ".[dl]"            # LSTM / MC Dropout 실험을 돌릴 때만
+```
+
+`pip install -e .`로 `src/cmapss` 패키지가 설치되므로 노트북/테스트 어디서든 `from cmapss... import ...`가 동작합니다.
+VS Code / Jupyter 커널은 `cmapss` env를 선택.
+
+### Project structure
+
+```
+configs/config.yaml      # 데이터셋, 경로, 전처리 하이퍼파라미터 (단일 진실 공급원)
+data/raw/                # 원본 CMAPSS txt (git 추적)
+data/interim/            # RUL 라벨링된 DataFrame (생성물, git 제외)
+data/processed/          # 모델 입력 배열 .npy (생성물, git 제외)
+notebooks/
+  01_EDA.ipynb
+  02_preprocessing.ipynb # interim/processed 생성
+  03_baseline_models.ipynb
+src/cmapss/
+  config.py              # load_config(), raw_files()
+  data.py                # 컬럼 정의, 로더
+  features.py            # 죽은 센서, RUL 라벨, split, 스케일링, 윈도우
+  models.py              # 베이스라인 모델 (Ridge, RandomForest, HistGB)
+  lstm.py                # LSTM + MC Dropout 불확실성 추정, 시퀀스 모델 공용 학습 루프
+  cnn.py                 # 1D-CNN (시간축 합성곱 + flatten)
+  protocol.py            # 검증 프로토콜, paired bootstrap, delta method 구간
+  conformal.py           # split·normalized conformal 구간, coverage 분포, 구간별 coverage
+  evaluate.py            # RMSE, PHM score, naive baseline, coverage
+  viz.py                 # 시각화
+scripts/
+  run_experiment.py      # 베이스라인 vs LSTM vs MC Dropout 비교 → results/experiment_results.json
+  seed_stability.py      # RF vs LSTM을 seed 5개로 반복 (결과가 우연인지 확인)
+  diag_target_scaling.py # LSTM 학습 실패(상수 출력) 진단
+  judgement_experiment.py, judgement_analysis.py  # FD001–FD004 × seed 10 → results/judgement/
+  delta_check.py         # delta method 반폭 vs bootstrap 검산
+  plot_resolution.py     # README 그림 → results/figures/
+  n_scaling.py           # test 엔진 수에 따른 delta SE 축소 실측
+  conformal_experiment.py, conformal_analysis.py  # conformal 구간 → results/conformal/, 그림
+app/
+  streamlit_app.py       # 데모: 엔진을 고르면 예측 궤적 + conformal 구간 (미리 계산한 결과만 읽음)
+  requirements.txt       # 데모 배포용 최소 의존성 (torch 없음)
+results/                 # 실험 결과 JSON
+tests/                   # pytest
+```
+
+### Workflow
+
+1. `notebooks/02_preprocessing.ipynb` 실행 → `data/interim`, `data/processed` 생성
+2. `notebooks/03_baseline_models.ipynb` 실행 → 베이스라인 성능 확인
+3. `python scripts/run_experiment.py` → 베이스라인 + LSTM + MC Dropout 비교
+4. `python scripts/seed_stability.py` → RF vs LSTM seed 5개 반복
+5. `python scripts/conformal_experiment.py --subsets FD001 FD002 FD003 FD004 --seeds 5` → `python scripts/conformal_analysis.py` → conformal 구간 결과와 그림
+6. 데모: `pip install -r app/requirements.txt` 후 `streamlit run app/streamlit_app.py`
+7. 테스트: `pytest`
 
 ## Dataset overview (sensor descriptions from the paper)
 
