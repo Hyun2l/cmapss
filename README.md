@@ -33,6 +33,7 @@ src/cmapss/
   lstm.py                # LSTM + MC Dropout 불확실성 추정, 시퀀스 모델 공용 학습 루프
   cnn.py                 # 1D-CNN (시간축 합성곱 + flatten)
   protocol.py            # 검증 프로토콜, paired bootstrap, delta method 구간
+  conformal.py           # split·normalized conformal 구간, coverage 분포, 구간별 coverage
   evaluate.py            # RMSE, PHM score, naive baseline, coverage
   viz.py                 # 시각화
 scripts/
@@ -42,6 +43,11 @@ scripts/
   judgement_experiment.py, judgement_analysis.py  # FD001–FD004 × seed 10 → results/judgement/
   delta_check.py         # delta method 반폭 vs bootstrap 검산
   plot_resolution.py     # README 그림 → results/figures/
+  n_scaling.py           # test 엔진 수에 따른 delta SE 축소 실측
+  conformal_experiment.py, conformal_analysis.py  # conformal 구간 → results/conformal/, 그림
+app/
+  streamlit_app.py       # 데모: 엔진을 고르면 예측 궤적 + conformal 구간 (미리 계산한 결과만 읽음)
+  requirements.txt       # 데모 배포용 최소 의존성 (torch 없음)
 results/                 # 실험 결과 JSON
 tests/                   # pytest
 ```
@@ -80,7 +86,7 @@ tests/                   # pytest
 | LSTM | **11.86 ± 0.29** | 13.80 ± 0.48 |
 
 - **LSTM은 5개 seed 모두에서 val은 이기고 test는 RandomForest에 진다.** FD001은 운전 조건과 고장 모드가 하나씩뿐이라, 기울기로 열화 속도를 넣어준 트리 모델이 충분히 강하다. 또 val(모든 윈도우, 건강 구간 비중 큼)과 test(엔진당 마지막 윈도우)는 RUL 분포가 달라, val 순위가 test 순위를 보장하지 않는다. LSTM은 seed에 따른 편차도 RF보다 4배 크다.
-- **MC Dropout** 80% 예측구간의 실제 포함률은 **39%**(목표 80%). dropout이 만드는 모델 불확실성(epistemic)만 잡고 데이터 잡음(aleatoric)은 반영하지 못해 구간이 너무 좁다(과신). 그래도 예측 표준편차와 실제 절대오차의 상관이 **0.30**으로, 불확실성이 큰 곳에서 더 틀리는 경향은 잡는다. 보정이 필요하면 Conformal Prediction이 다음 단계.
+- **MC Dropout** 80% 예측구간의 실제 포함률은 **39%**(목표 80%). dropout이 만드는 모델 불확실성(epistemic)만 잡고 데이터 잡음(aleatoric)은 반영하지 못해 구간이 너무 좁다(과신). 그래도 예측 표준편차와 실제 절대오차의 상관이 **0.30**으로, 불확실성이 큰 곳에서 더 틀리는 경향은 잡는다. 보정한 결과는 아래 [보장 있는 예측 구간](#보장-있는-예측-구간-conformal-prediction) 절.
 - **구간별 LSTM 오차**(capped): 실제 RUL 0–50에서 RMSE **4.11**, 50–100에서 19.75, 100 이상에서 11.19. **고장이 임박한 구간에서 가장 정확**하며, 이는 예지정비에서 가장 중요한 구간이다. 50–100은 열화가 막 시작되는 전환 구간이라 가장 어렵다.
 
 ### 알려진 함정: 타깃 스케일
@@ -152,6 +158,37 @@ $$\mathrm{SE}\approx\sigma\sqrt{\frac{1-\rho^2}{n}}$$
 val 순위가 test 순위와 어긋나는 원인이 "val은 모든 윈도우, test는 엔진당 마지막 윈도우"라는 분포 차이라고 보고, val도 test처럼 엔진을 임의 지점에서 잘라 평가해 봤다(`protocol.truncated_windows`). 고른 모델의 test 손해(regret)는 FD002/FD003에서 줄고 FD001/FD004에서 늘었다. 표준오차 2배를 넘은 건 FD003(0.36 → 0.13) 하나뿐이고, 모델 4개일 때는 그마저 넘지 못했다. 위 결과대로 후보 모델들이 test 해상도 안에서 비슷하면 어떤 검증 방식으로 골라도 차이가 잘 드러나지 않는다.
 
 **한계:** 모델 5개 모두 문헌 최고 수준보다 약 1 RMSE 약하다(1D-CNN을 더해도 줄지 않음). 문헌 수준 모델끼리는 $\sigma$가 작고 $\rho$가 높아 반폭이 더 작을 수 있다. LSTM/CNN early stopping은 모든-윈도우 val 기준으로 고정, test 엔진은 공식 세트 하나로 고정.
+
+## 보장 있는 예측 구간: conformal prediction
+
+MC Dropout 구간은 목표보다 훨씬 좁았다(위 결과). 모델이 맞다는 가정 없이, calibration 점과 test 점이 교환 가능(exchangeable)하다는 가정 하나로 coverage를 보장하는 split conformal을 붙였다.
+
+- **분할:** train 엔진을 엔진 단위로 학습 60% / 검증 15% / calibration 25%로 나눈다(FD001·FD003 calibration 25대, FD002·FD004 62–65대).
+- **calibration 점수:** test와 같은 방식으로 엔진마다 임의 지점에서 잘라 마지막 윈도우 하나를 쓴다(`protocol.truncated_windows`). 모든 슬라이딩 윈도우를 쓰면 수명 초반이 과대 대표되고 같은 엔진의 점수끼리 상관이 있어 test 점과 교환 가능하지 않다.
+- **구간:** 점수 $|y-\hat y|$의 $\lceil (n+1)(1-\alpha)\rceil$번째 값 $q$로 $\hat y \pm q$(split, 고정 폭). normalized는 점수를 $|y-\hat y|/\hat\sigma$로 바꿔 $\hat y \pm q\hat\sigma$. $\hat\sigma$는 HistGB에서는 검증 엔진의 |잔차|를 학습한 두 번째 HistGB, LSTM에서는 MC Dropout 표준편차.
+- 재현: `python scripts/conformal_experiment.py --subsets FD001 FD002 FD003 FD004 --seeds 5` → `python scripts/conformal_analysis.py`. 정답은 학습과 같이 125로 자른 값 기준.
+
+**90% 구간 (α=0.1), seed 5개 평균: test coverage / 평균 폭(cycle)**
+
+| | HistGB split | HistGB normalized | LSTM normalized (MC std) | LSTM MC Dropout (보정 없음) |
+|---|---|---|---|---|
+| FD001 | 0.90 / 46 | 0.92 / 72 | 0.94 / 58 | 0.50 / 15 |
+| FD002 | 0.94 / 55 | 0.93 / 57 | 0.95 / 59 | 0.41 / 11 |
+| FD003 | 0.93 / 56 | 0.94 / 69 | 0.97 / 74 | 0.52 / 16 |
+| FD004 | 0.89 / 55 | 0.89 / 64 | 0.92 / 61 | 0.39 / 12 |
+
+![RUL 구간별 90% 구간 coverage](results/figures/conformal_bin_coverage.png)
+
+- **전체 coverage는 목표 근처, MC Dropout은 절반 이하.** conformal 구간은 네 서브셋 모두 0.89–0.97로 90%에 가깝다. 같은 LSTM의 MC Dropout 정규 근사 구간은 0.39–0.52다. MC Dropout 표준편차를 버리지 않고 normalized conformal의 $\hat\sigma$로 쓰면 coverage가 0.92–0.97로 돌아온다. 표준편차의 "크기"는 틀렸어도 "어디서 더 틀리는지"의 순서 정보는 쓸 수 있다는 뜻이다.
+- **고장 임박 구간은 덜 덮이지 않았다. 반대다.** 사전 가설은 "평균 90%여도 RUL<30은 덜 덮는다"였다. 고정 폭 구간은 RUL<30을 0.99–1.00으로 과하게 덮고 30–80을 덜 덮는다(FD001 0.79). 고장 직전에는 센서 열화가 뚜렷해 오차가 작은데 폭은 전체 평균에 맞춰져 있기 때문이다.
+- **normalized는 구간별 coverage를 고르게 하고 고장 직전 폭을 줄인다.** HistGB normalized는 세 구간 모두 0.88–0.95다. RUL<30에서의 평균 폭은 고정 폭 41–47 cycle에서 19–40 cycle로 줄었다(FD001 41→28, FD002 43→19). 대가로 수명 중·후반 폭이 넓어져 전체 평균 폭은 늘었다(FD001 46→72). 정비 판단에 쓰이는 건 고장 직전 구간이라 이 교환이 유리하다. LSTM의 MC 표준편차로 정규화하면 덜 고르다(FD001 30–80 구간 0.81). 전용 오차 모델이 어려운 점을 더 잘 골라낸다.
+- **보장은 평균이다.** calibration을 다시 뽑으면 coverage가 흔들린다. seed별 coverage는 FD001 split에서 0.81–0.96이었다. calibration 엔진 $n$대를 고정하면 실제 coverage는 Beta$(k, n+1-k)$, $k=\lceil(n+1)(1-\alpha)\rceil$을 따르며 표준편차가 $n=25$에서 5.1%p, $n=62$–65에서 3.5–3.7%p다. 같은 엔진에서 자르는 지점만 500번 다시 뽑아도 90% 구간 coverage가 표준편차 2.2–5.1%p로 흔들렸다. 구간별 막대의 수염(test 엔진 수에서 오는 표준오차)도 최대 9%p라 구간 간 몇 %p 차이는 확정할 수 없다.
+- **보장은 calibration에 쓴 정답 기준이다.** 원본(125로 자르지 않은) 정답으로 재면 FD002·FD004 conformal 구간의 coverage는 0.72–0.84로 떨어진다. 실제 RUL이 125를 넘는 test 엔진이 많은데 125로 잘라 학습한 모델은 그 위를 예측하지 못하기 때문이다. 원본 정답에 대한 보장이 필요하면 calibration 점수부터 원본 정답으로 계산해야 한다.
+- **가정의 한계:** calibration을 자르는 비율 분포 U(0.2, 0.97)는 NASA test 세트가 잘린 방식을 추정한 것이다. test coverage가 목표에 가깝게 나온 것이 이 가정에 대한 실측 확인이지, 증명은 아니다.
+
+![FD001 test 엔진 49의 예측 궤적과 90% 구간](results/figures/conformal_engine.png)
+
+엔진 하나의 전 구간에 같은 모델과 구간을 적용한 그림이다. 정답은 마지막 관측 시점에만 있으므로 그 이전 정답선은 마지막 라벨을 거꾸로 이어 125로 자른 것이다. 구간 경계가 들쭉날쭉한 것은 $\hat\sigma$(오차 모델 예측)가 윈도우마다 달라서이며, 평활화하지 않은 원래 출력이다.
 
 ## 개발 방식
 
