@@ -4,6 +4,7 @@
   → results/conformal/summary.json
   → results/figures/conformal_bin_coverage.png  (RUL 구간별 coverage, α=0.1)
   → results/figures/conformal_engine.png        (FD001 test 엔진 하나의 예측 궤적과 90% 구간)
+  → results/figures/conformal_decision.png      (정비 판단: 예측값 기준 vs 90% 구간 하한 기준, FD001)
 """
 import json
 
@@ -102,6 +103,49 @@ def plot_engine(keep, out, subset="FD001"):
     return int(units[i])
 
 
+def decision_counts(keep, subset, horizon=20, level=0):
+    """'horizon cycle 안에 고장 날 엔진을 연다'를 예측값으로 판단할 때와 구간 하한으로 판단할 때."""
+    pred, sig, y = keep[f"{subset}|HistGB|pred"], keep[f"{subset}|HistGB|sig"], keep[f"{subset}|y_raw"]
+    lo, hi = np.maximum(pred - keep[f"{subset}|traj|q"][level] * sig, 0), pred + keep[f"{subset}|traj|q"][level] * sig
+    need, by_pred, by_low = y < horizon, pred < horizon, lo < horizon
+    return {"pred": pred, "lo": lo, "hi": hi, "y": y, "need": need, "by_pred": by_pred, "by_low": by_low,
+            "n_need": int(need.sum()), "miss_pred": int((need & ~by_pred).sum()), "miss_low": int((need & ~by_low).sum()),
+            "extra_pred": int((~need & by_pred).sum()), "extra_low": int((~need & by_low).sum())}
+
+
+def plot_decision(keep, out, subset="FD001", horizon=20):
+    c = decision_counts(keep, subset, horizon)
+    colors = {"both open": "#0ca30c", "only the interval opens": "#d03b3b", "neither opens": "#7a1d1d",
+              "fine, opened anyway": "#fab219", "fine, left alone": "#b9b8b3"}
+    names = list(colors)
+    cat = np.select([c["need"] & c["by_pred"], c["need"] & c["by_low"], c["need"], c["by_low"]], names[:4], names[4])
+    order = np.argsort(c["y"], kind="stable")
+    zone = np.flatnonzero(cat[order] != names[4])
+    order = order[: zone.max() + 1 + 8]
+    fig, ax = plt.subplots(figsize=(9, 4.4), facecolor=SURFACE)
+    style(ax)
+    x = np.arange(len(order))
+    for name, color in colors.items():
+        m = cat[order] == name
+        if m.any():
+            ax.vlines(x[m], c["lo"][order][m], c["hi"][order][m], color=color, lw=4, label=name, capstyle="round")
+    ax.scatter(x, c["pred"][order], s=14, color="#2a78d6", zorder=3, label="prediction")
+    ax.scatter(x, c["y"][order], s=40, color=INK, marker="_", lw=1.6, zorder=4, label="true RUL")
+    ax.axhline(horizon, color=MUTED, lw=1, ls="--")
+    ax.text(0, horizon + 3, f"open if below {horizon}", color=MUTED, fontsize=8)
+    ax.set_xticks([])
+    ax.set_xlabel(f"{subset} test engines, most urgent first ({len(c['y']) - len(order)} more on the right: fine, left alone)",
+                  color=MUTED)
+    ax.set_ylabel("RUL (cycles)", color=MUTED)
+    ax.legend(frameon=False, fontsize=8, labelcolor=INK, ncol=4, loc="upper left")
+    ax.set_title(f"Open the engine if it may fail within {horizon} cycles.\nTrusting the prediction misses "
+                 f"{c['miss_pred']} of {c['n_need']} failures; the 90% lower bound misses {c['miss_low']}, "
+                 f"at {c['extra_low'] - c['extra_pred']} more openings ({c['extra_pred']} → {c['extra_low']}).",
+                 loc="left", color=INK, fontsize=10)
+    fig.tight_layout()
+    fig.savefig(out, dpi=160, facecolor=SURFACE)
+
+
 def main():
     d = load_config()["paths"]["results_dir"]
     runs = pd.read_json(d / "conformal" / "runs.jsonl", lines=True)
@@ -110,6 +154,10 @@ def main():
     keep = np.load(d / "conformal" / "seed0_test.npz")
     plot_bins(summary, d / "figures" / "conformal_bin_coverage.png")
     engine = plot_engine(keep, d / "figures" / "conformal_engine.png")
+    plot_decision(keep, d / "figures" / "conformal_decision.png")
+    for subset in summary:
+        c = decision_counts(keep, subset)
+        print(subset, {k: v for k, v in c.items() if isinstance(v, int)})
     print("saved; engine", engine)
 
 
