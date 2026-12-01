@@ -1,33 +1,35 @@
-# 항공기 엔진 잔존수명(RUL) 예측: "90% 확신"을 실제 90%로
+# C-MAPSS RUL Prediction with Calibrated Uncertainty
 
-*NASA C-MAPSS turbofan engines · 단독 프로젝트 · 데모: `streamlit run app/streamlit_app.py`*
+NASA C-MAPSS turbofan 데이터로 RUL(Remaining Useful Life) 예측. 개인 프로젝트.
 
-![MC Dropout 90% 구간의 실제 coverage vs conformal 보정 후](results/figures/hero_coverage.png)
+Demo: `streamlit run app/streamlit_app.py`
 
-**모델이 "90% 확신"이라고 한 구간은 실제로 절반만 맞았다.** conformal prediction으로 같은 모델의 구간을 실제 90% 이상 맞게 고쳤다.
+![MC Dropout 90% interval coverage vs conformal](results/figures/hero_coverage.png)
 
-![정비 판단: 예측값 기준 vs 구간 하한 기준 (FD001)](results/figures/conformal_decision.png)
+MC Dropout으로 만든 90% interval의 실제 coverage는 39–52%. 같은 모델에 split conformal을 붙여 92–97%로 맞춤.
 
-**정비 판단으로 옮기면:** 20 cycle 안에 고장 날 엔진 13대 중 예측값만 믿으면 3대를 놓치고, 보정된 구간으로 판단하면 하나도 놓치지 않는다. 대가는 불필요한 정비 16번이다.
+![Maintenance decision: point prediction vs lower bound (FD001)](results/figures/conformal_decision.png)
 
-![test 1·2등 RMSE 차이의 95% 구간](results/figures/test_resolution.png)
+"20 cycle 안에 fail 가능하면 inspection" 기준으로 비교하면 point prediction 기준은 13대 중 3대 miss, conformal lower bound 기준은 miss 0 (false alarm 1 → 17).
 
-**그리고 "1등 모델"은 대부분 우연과 구분되지 않는다.** test 엔진 100대로는 RMSE 1보다 작은 차이를 가려낼 수 없는데, 1·2등 차이는 거의 항상 그보다 작다.
+![Best vs runner-up RMSE difference, 95% CI](results/figures/test_resolution.png)
 
-**내가 한 것:** 실험 질문과 판정 기준을 실험 전에 고정하고 결과를 해석해 결정했다. 코드는 Claude를 함께 썼다([개발 방식](#개발-방식)).
+Test set이 엔진 100대라 RMSE 차이 ~1 미만은 noise와 구분 안 됨. 1·2등 모델 차이는 대부분 이 안에 들어옴.
 
-**한계:** 시뮬레이션 데이터이고, 모델은 문헌 최고 수준보다 RMSE 약 1 약하다.
+**Role:** 실험 설계, 판정 기준 사전 고정, 결과 해석. 구현은 Claude 활용 ([Development](#development)).
+
+**Limitations:** simulation data, SOTA 대비 RMSE ~1 높음.
 
 ---
 
-## 자세히
+## Details
 
-### 보정된 예측 구간 (conformal prediction)
+### Conformal prediction
 
-calibration 엔진의 오차 분위수로 구간 폭을 정한다. 모델이 맞다는 가정 없이, calibration과 test 엔진이 교환 가능하다는 가정 하나로 coverage가 보장된다. 단 이 보장은 calibration을 여러 번 뽑았을 때의 평균이다.
+Calibration 엔진의 residual quantile로 interval 폭을 정함. 모델 가정 없이 calibration/test exchangeability만 필요. Coverage 보장은 calibration draw에 대한 평균.
 
 <details>
-<summary>방법, 서브셋별 결과, 한계</summary>
+<summary>Method · results by subset · limitations</summary>
 
 MC Dropout 구간은 목표보다 훨씬 좁았다(위 그림). 모델이 맞다는 가정 없이, calibration 점과 test 점이 교환 가능(exchangeable)하다는 가정 하나로 coverage를 보장하는 split conformal을 붙였다.
 
@@ -61,7 +63,7 @@ MC Dropout 구간은 목표보다 훨씬 좁았다(위 그림). 모델이 맞다
 </details>
 
 <details>
-<summary>정비 판단: 서브셋별 숫자</summary>
+<summary>Maintenance decision · all subsets</summary>
 
 구간이 실제로 무엇을 바꾸는지 보려고 "앞으로 20 cycle 안에 고장 날 수 있으면 엔진을 연다"는 규칙을 두 가지로 적용했다. 예측값이 20 미만이면 여는 규칙과, 90% 구간 하한이 20 미만이면 여는 규칙이다.
 
@@ -78,12 +80,12 @@ MC Dropout 구간은 목표보다 훨씬 좁았다(위 그림). 모델이 맞다
 
 </details>
 
-### test가 구분할 수 있는 차이
+### Test set resolution
 
-같은 프로토콜로 FD001–FD004 × seed 10개 × 모델 5개를 돌려 test 1·2등 차이의 95% 구간을 쟀다. seed 표준편차는 이 불확실성을 2–3배 작게 보여준다(학습 seed를 바꿔도 test 엔진은 그대로이므로).
+FD001–FD004 × seed 10 × 모델 5개, 동일 protocol. Test 1·2등 RMSE 차이의 95% CI를 delta method와 bootstrap으로 계산. Seed std만 보면 불확실성이 2–3배 작게 잡힘 (seed를 바꿔도 test 엔진은 고정이라서).
 
 <details>
-<summary>서브셋별 표, 사전 등록 판정</summary>
+<summary>Tables · pre-registered decision rule</summary>
 
 C-MAPSS test는 엔진당 마지막 윈도우 하나라 FD001/FD003은 100개, FD002/FD004는 259/248개 점수의 평균이다.
 두 모델의 test RMSE가 0.3 차이 날 때 그게 모델 차이인지 test 엔진 표본의 우연인지 확인하려고, 같은 프로토콜로 FD001–FD004 × seed 10개 × 모델 5개(Ridge, RandomForest, HistGB, LSTM, 1D-CNN)를 돌렸다.
@@ -119,7 +121,7 @@ C-MAPSS test는 엔진당 마지막 윈도우 하나라 FD001/FD003은 100개, F
 </details>
 
 <details>
-<summary>닫힌 식: delta method와 검산</summary>
+<summary>Delta method derivation · sanity checks</summary>
 
 구간을 bootstrap 없이 식으로 구하면 무엇이 반폭을 결정하는지 보인다. 엔진 $i$의 제곱오차를 $a_i=e_{a,i}^2,\ b_i=e_{b,i}^2$, $R_a=\sqrt{\bar a}$라 하면 $\text{RMSE}_a-\text{RMSE}_b=g(\bar a,\bar b)$, $g(u,v)=\sqrt u-\sqrt v$이고, 1차 근사(기울기 $1/2R_a,\ -1/2R_b$)로
 
@@ -139,7 +141,7 @@ $$\mathrm{SE}\approx\sigma\sqrt{\frac{1-\rho^2}{n}}$$
 </details>
 
 <details>
-<summary>시도했지만 지지되지 않은 것</summary>
+<summary>What didn't work</summary>
 
 val 순위가 test 순위와 어긋나는 원인이 "val은 모든 윈도우, test는 엔진당 마지막 윈도우"라는 분포 차이라고 보고, val도 test처럼 엔진을 임의 지점에서 잘라 평가해 봤다(`protocol.truncated_windows`). 고른 모델의 test 손해(regret)는 FD002/FD003에서 줄고 FD001/FD004에서 늘었다. 표준오차 2배를 넘은 건 FD003(0.36 → 0.13) 하나뿐이고, 모델 4개일 때는 그마저 넘지 못했다. 위 결과대로 후보 모델들이 test 해상도 안에서 비슷하면 어떤 검증 방식으로 골라도 차이가 잘 드러나지 않는다.
 
@@ -147,18 +149,18 @@ val 순위가 test 순위와 어긋나는 원인이 "val은 모든 윈도우, te
 
 </details>
 
-### 모델 비교 (FD001)
+### Model comparison (FD001)
 
-| 모델 | test RMSE |
+| Model | Test RMSE |
 |---|---|
-| 평균값 예측 | 40.58 |
-| RandomForest (윈도우 요약 통계 42개) | **12.65** |
-| LSTM (시퀀스 그대로) | 13.72 |
+| Mean baseline | 40.58 |
+| RandomForest (window stats, 42 features) | **12.65** |
+| LSTM (raw sequence) | 13.72 |
 
-LSTM은 seed 5개 모두에서 val은 이기고 test는 졌다.
+LSTM은 seed 5개 전부 val에서 이기고 test에서 짐.
 
 <details>
-<summary>전체 표, seed 반복, MC Dropout, 구간별 오차</summary>
+<summary>Full table · seeds · MC Dropout · error by RUL range</summary>
 
 **평가 기준**
 - test = 엔진 100대 각각의 마지막 윈도우 1개.
@@ -190,7 +192,7 @@ LSTM은 seed 5개 모두에서 val은 이기고 test는 졌다.
 </details>
 
 <details>
-<summary>알려진 함정: LSTM이 상수만 출력할 때 (타깃 스케일)</summary>
+<summary>Pitfall: LSTM outputs a constant (target scale)</summary>
 
 원본 RUL(평균 약 81)을 그대로 타깃으로 쓰면 LSTM이 입력과 무관한 상수를 출력 (예측 std = 0).
 원인은 **출력 크기 불일치**다. 초기 출력은 0 근처인데, Adam은 스텝당 파라미터를 약 lr만큼만 움직여 출력을 81까지 끌어올리는 데 수천 스텝이 걸린다. 그동안 은닉 상태가 포화되어 입력 정보가 사라지는 현상 발생.
@@ -205,14 +207,17 @@ A는 40 epoch가 지나서야 평균 예측 수준(41.8)에 도달한다. B처�
 
 </details>
 
-## 개발 방식
+## Development
 
-EDA와 베이스라인(2026년 9월까지)은 직접 작성했다. 2026-10-14 프로젝트 구조 정리와 2026-10-17 LSTM·MC Dropout부터는 Claude(Anthropic)를 본격적으로 사용해 코드와 문서를 작성했다. 실험 질문, 판정 기준의 사전 고정, 결과 해석과 결정(예: 경계선 결과에서 논문화를 접은 것)은 직접 했고, 모든 수치는 저장소의 스크립트로 재현된다.
+- EDA, baseline (~2026-09): 직접 작성
+- 2026-10 이후 (구조 정리, LSTM·MC Dropout부터): Claude(Anthropic)로 코드·문서 작성
+- 실험 질문, 판정 기준 사전 고정, 결과 해석과 결정(경계선 결과라 논문화 보류 등)은 직접
+- 모든 수치는 `scripts/`로 재현 가능
 
-## 재현하기
+## Reproduce
 
 <details>
-<summary>Setup, 구조, 실행 순서</summary>
+<summary>Setup · structure · workflow</summary>
 
 #### Setup
 
@@ -277,7 +282,7 @@ tests/                   # pytest
 </details>
 
 <details>
-<summary>센서 설명 (논문 기준)</summary>
+<summary>Sensor descriptions</summary>
 
 | Column | Symbol | Description |
 |---|---|---|
